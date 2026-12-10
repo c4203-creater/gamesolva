@@ -42,13 +42,13 @@ def _expected_thesis_potential(
             center_val = -30.0 + gpa * 45.0 + max(0.0, 55.0 - gap * (90.0 if rem <= 2 else 45.0))
         best = max(best, center_val)
 
-    # 右(2): お金 >= 120 で +80 (未満 -30) + money // 2
+    # 右(2): お金 >= 12000円で +80 (未満 -30) + money // 200
     if abs(2 - lane) <= rem:
-        if money >= 120:
-            right_val = 80.0 + money * 0.5
+        if money >= 12000:
+            right_val = 80.0 + money * 0.005
         else:
-            gap = 120 - money
-            right_val = -30.0 + money * 0.5 + max(0.0, 55.0 - gap * (0.9 if rem <= 2 else 0.45))
+            gap = 12000 - money
+            right_val = -30.0 + money * 0.005 + max(0.0, 55.0 - gap * (0.009 if rem <= 2 else 0.0045))
         best = max(best, right_val)
 
     return best
@@ -72,8 +72,8 @@ def _evaluate_state(g) -> float:
         val -= (5 - g.students) * 18.0
     if g.gpa < 0.65:
         val -= (0.65 - g.gpa) * 160.0
-    if g.money < 40:
-        val -= (40 - g.money) * 0.8
+    if g.money < 4000:
+        val -= (4000 - g.money) * 0.008
 
     # 状態フラグの価値（10ステップ目に近いほど減衰）
     if rem > 1:

@@ -1,37 +1,104 @@
 """『爆増！単位＆学生軍団ランナー ～卒研発表を突破せよ～』
 
 詳細仕様:
+- 開始時: 同じseedで先2ステップ(Step 1, Step 2)を見た上で、5種類の「親（初期ビルド）」から1つを選択する。
+- 全ランク横並び個性型: SSR〜Nは基礎値の優劣ではなく尖った長所と弱点のトレードオフを持つ。
 - ステップ: 0 (スタート, lane=1) から 10 (卒研発表) までの全10移動ターン。
-- 行動: "left" / "stay" / "right"（レーン端および資金不足の有料マスは選択不可）。
+- 行動: 親選択時は 5種類の親ID / 移動時は "left" / "stay" / "right"（レーン端および資金不足の有料マスは選択不可）。
 - 視界制限: 観測できるのは先2ステップ (t+1, t+2) のみ。t+3 以降は非公開。
-- 親ガチャ: SSR / SR / R(陽キャ) / R(ガリ勉) / N で初期値を決定。
+- 選択連動マップ:
+  1) 連鎖変化(Ripple): t+1 の選択が、見えている t+2 のマスを確定的に変化させる。
+  2) ルート傾向(Route): 行動・先生の選択で研究/人脈/実利ルートが育ち、t+3以降の出現傾向が変化する。
 - ゲームオーバー条件: students <= 0 / gpa <= 0.0 / money < 0 のいずれか。
 - 10ステップ目: 左(共同=人数重視) / 中(理論=GPA重視) / 右(実装=資金重視)。
 """
-from typing import Dict, List, NamedTuple, Optional, Tuple
+from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from api import GameBase
 
 TOTAL_STEPS = 10
 N_LANES = 3
+MAX_GPA = 4.0
 ACTIONS = ("left", "stay", "right")
 ACTION_DELTA = {"left": -1, "stay": 0, "right": 1}
 
-# 親ガチャ排出確率と初期ステータス（設定辞書）
-OYAGACHA_PROBS: Dict[str, float] = {
-    "SSR": 0.01,
-    "SR": 0.09,
-    "R_youkya": 0.15,
-    "R_gariben": 0.15,
-    "N": 0.60,
+
+class ParentSpec(NamedTuple):
+    parent_id: str
+    label: str
+    students: int
+    gpa: float
+    money: int
+    has_kakomon: bool
+    is_honest: bool
+    raised_hand: bool
+    summary: str
+
+
+# 全ランク横並び個性型（5種類の選べる親ビルド）
+PARENTS: Dict[str, ParentSpec] = {
+    "parent_ssr": ParentSpec(
+        "parent_ssr",
+        "SSR(財閥・炎上型)",
+        26,
+        0.65,
+        22000,
+        False,
+        False,
+        False,
+        "人数26・GPA0.65・資金22,000円・態度不良（高資金＆大人数だがGPA危険域＆態度不良）",
+    ),
+    "parent_sr": ParentSpec(
+        "parent_sr",
+        "SR(特待・少数精鋭)",
+        10,
+        1.80,
+        6000,
+        False,
+        True,
+        True,
+        "人数10・GPA1.80・資金6,000円・挙手済（高GPA＆挙手だが人数・資金が少ない）",
+    ),
+    "parent_youkya": ParentSpec(
+        "parent_youkya",
+        "R(陽キャ・人脈型)",
+        20,
+        0.90,
+        14000,
+        False,
+        False,
+        False,
+        "人数20・GPA0.90・資金14,000円・態度不良（境界突破しやすいがGPA低め＆態度不良）",
+    ),
+    "parent_gariben": ParentSpec(
+        "parent_gariben",
+        "R(ガリ勉・過去問型)",
+        8,
+        1.65,
+        8000,
+        True,
+        True,
+        False,
+        "人数8・GPA1.65・資金8,000円・過去問有（過去問＆高GPAだが人数最小＆傾向変更注意）",
+    ),
+    "parent_n": ParentSpec(
+        "parent_n",
+        "N(標準・バランス型)",
+        14,
+        1.25,
+        12000,
+        False,
+        True,
+        False,
+        "人数14・GPA1.25・資金12,000円・真面目（欠点なし・全ルートへ柔軟に伸びる標準型）",
+    ),
 }
 
-OYAGACHA_STATS: Dict[str, Tuple[str, int, float, int]] = {
-    "SSR": ("SSR", 35, 1.8, 300),
-    "SR": ("SR", 20, 1.3, 200),
-    "R_youkya": ("R(陽キャ・資金型)", 25, 0.8, 250),
-    "R_gariben": ("R(ガリ勉・節約型)", 5, 1.6, 50),
-    "N": ("N", 10, 1.0, 100),
+ROUTE_LABELS: Dict[str, str] = {
+    "balanced": "均衡",
+    "study": "研究",
+    "social": "人脈",
+    "money": "実利",
 }
 
 
@@ -125,26 +192,26 @@ EVENTS: Dict[str, TileSpec] = {
         "evt_senpai",
         "先輩と仲良くなる",
         "event",
-        "過去問入手(所持済ならGPA+0.1・お金+20)",
+        "過去問入手(所持済ならGPA+0.1・+2,000円)",
     ),
     "evt_nomikai": TileSpec(
         "evt_nomikai",
         "飲み会に行く",
         "event",
-        "人数+12・GPA-0.25・お金-40・真面目=False",
+        "人数+12・GPA-0.25・-4,000円・真面目=False",
     ),
     "evt_arbeit": TileSpec(
         "evt_arbeit",
         "バイトに行く",
         "event",
-        "お金+80・GPA-0.15・人数-2",
+        "+8,000円・GPA-0.15・人数-2",
     ),
     "evt_textbook": TileSpec(
         "evt_textbook",
         "課金教材を買う",
         "event",
-        "お金-60・GPA+0.4(所持金60未満は選択不可)",
-        cost_money=60,
+        "-6,000円・GPA+0.4(所持金6,000円未満は不可)",
+        cost_money=6000,
     ),
     "evt_hand": TileSpec(
         "evt_hand",
@@ -156,7 +223,7 @@ EVENTS: Dict[str, TileSpec] = {
         "evt_daihen",
         "代返・サボり",
         "event",
-        "人数+4・お金+20・真面目=False",
+        "人数+4・+2,000円・真面目=False",
     ),
 }
 
@@ -177,7 +244,7 @@ PRESENTATIONS: Dict[str, TileSpec] = {
         "pres_right",
         "実装発表(資金重視)",
         "pres",
-        "お金>=120で+80(未満-30) + お金//2",
+        "お金>=12,000円で+80(未満-30) + お金//200",
     ),
 }
 
@@ -193,8 +260,8 @@ def compute_thesis_bonus(lane: int, students: int, gpa: float, money: int) -> in
     if lane == 1:
         base = 80 if gpa >= 1.5 else -30
         return base + round(gpa * 45)
-    base = 80 if money >= 120 else -30
-    return base + money // 2
+    base = 80 if money >= 12000 else -30
+    return base + money // 200
 
 
 def compute_clear_score(students: int, gpa: float, bonus_total: int, thesis_bonus: int) -> float:
@@ -218,20 +285,29 @@ def _rank_from_thresholds(val: float, thresholds: Tuple[float, float, float, flo
     return "D"
 
 
+def gpa_stage_info(gpa: float) -> Tuple[int, str]:
+    """GPA (0.00〜4.00) を 0〜4 の5段階評価に換算する。"""
+    if gpa >= 3.5:
+        return 4, "4:秀"
+    if gpa >= 2.5:
+        return 3, "3:優"
+    if gpa >= 1.5:
+        return 2, "2:良"
+    if gpa >= 0.5:
+        return 1, "1:可"
+    return 0, "0:不可"
+
+
 class Game(GameBase):
     def reset(self, seed: int) -> None:
         super().reset(seed)
-        keys = list(OYAGACHA_PROBS.keys())
-        weights = [OYAGACHA_PROBS[k] for k in keys]
-        gacha_key = self.rng.choices(keys, weights=weights, k=1)[0]
-        label, m, g, c = OYAGACHA_STATS[gacha_key]
-
-        self.oyagacha_rank: str = label
+        self.parent_chosen: bool = False
+        self.oyagacha_rank: str = "未選択"
         self.step_idx: int = 0
         self.lane: int = 1  # 初期位置: 中央 (1)
-        self.students: int = m
-        self.gpa: float = g
-        self.money: int = c
+        self.students: int = 0
+        self.gpa: float = 0.0
+        self.money: int = 0
         self.has_kakomon: bool = False
         self.is_honest: bool = True
         self.raised_hand: bool = False
@@ -239,7 +315,12 @@ class Game(GameBase):
         self.thesis_bonus: int = 0
         self.gameover_reason: Optional[str] = None
         self.cleared: bool = False
-        self.remaining_professors: List[str] = list(PROFESSORS.keys())
+        self.route_study: int = 0
+        self.route_social: int = 0
+        self.route_money: int = 0
+        self.last_route_bias: str = "balanced"
+        self.last_ripple: Optional[str] = None
+        self.appeared_profs: List[str] = []
         self.history: List[str] = []
         self.last_event: Optional[Dict[str, object]] = None
 
@@ -249,19 +330,195 @@ class Game(GameBase):
             self._generate_row(2),
         ]
 
+    def current_route(self) -> str:
+        """現在の選択履歴に基づく優勢ルートを返す。"""
+        scores = {
+            "study": self.route_study,
+            "social": self.route_social,
+            "money": self.route_money,
+        }
+        best_val = max(scores.values())
+        if best_val <= 0:
+            return "balanced"
+        tied = [k for k, v in scores.items() if v == best_val]
+        if len(tied) == 1:
+            return tied[0]
+        if self.last_route_bias in tied:
+            return self.last_route_bias
+        for k in ("study", "social", "money"):
+            if k in tied:
+                return k
+        return "balanced"
+
+    def _update_route(self, tile_id: str) -> None:
+        """踏んだマスに応じて将来のマップ生成傾向（ルート）を更新する。"""
+        if tile_id in ("evt_library", "evt_hand"):
+            self.route_study += 2
+            self.last_route_bias = "study"
+        elif tile_id in ("evt_nomikai", "evt_daihen"):
+            self.route_social += 2
+            self.last_route_bias = "social"
+        elif tile_id == "evt_arbeit":
+            self.route_money += 2
+            self.last_route_bias = "money"
+        elif tile_id == "evt_textbook":
+            self.route_study += 1
+            self.route_money += 1
+            self.last_route_bias = "study"
+        elif tile_id == "evt_senpai":
+            self.route_social += 1
+            self.route_money += 1
+            self.last_route_bias = "social"
+        elif tile_id in ("prof_ari", "prof_i", "prof_hosano", "prof_ashi"):
+            self.route_study += 1
+            self.last_route_bias = "study"
+        elif tile_id in ("prof_katsu", "prof_ue", "prof_tsune"):
+            self.route_social += 1
+            self.last_route_bias = "social"
+        elif tile_id in ("prof_moro", "prof_ki", "prof_ku", "prof_saga"):
+            self.route_money += 1
+            self.last_route_bias = "money"
+
+    def _weighted_sample_without_replacement(
+        self, items: Sequence[str], weights: Sequence[float], k: int
+    ) -> List[str]:
+        pool_items = list(items)
+        pool_weights = [max(0.0, float(w)) for w in weights]
+        chosen: List[str] = []
+        for _ in range(min(k, len(pool_items))):
+            total = sum(pool_weights)
+            if total <= 0.0:
+                idx = self.rng.randrange(len(pool_items))
+            else:
+                pick = self.rng.choices(range(len(pool_items)), weights=pool_weights, k=1)[0]
+                idx = pick
+            chosen.append(pool_items.pop(idx))
+            pool_weights.pop(idx)
+        return chosen
+
+    def _prof_weights(self, target_step: int, route: str) -> Dict[str, float]:
+        w: Dict[str, float] = {k: 1.0 for k in PROFESSORS}
+        if route == "study":
+            w["prof_ari"] += 6.0
+            w["prof_hosano"] += 5.0
+            w["prof_i"] += 5.0
+            w["prof_ashi"] += 4.0 if target_step <= 6 else 2.0
+            w["prof_moro"] += 2.0
+        elif route == "social":
+            w["prof_ue"] += 6.0 if target_step <= 7 else 3.0
+            w["prof_katsu"] += 6.0 if target_step >= 6 else 2.0
+            w["prof_ku"] += 4.0
+            w["prof_moro"] += 3.0
+            w["prof_tsune"] += 2.0
+        elif route == "money":
+            w["prof_saga"] += 5.0
+            w["prof_moro"] += 5.0
+            w["prof_ari"] += 4.0
+            w["prof_ue"] += 4.0
+            w["prof_ku"] += 2.0
+        else:
+            w["prof_ue"] += 3.0
+            w["prof_ari"] += 3.0
+            w["prof_moro"] += 3.0
+            w["prof_i"] += 3.0
+            w["prof_ku"] += 2.0
+            w["prof_ashi"] += 2.0
+
+        # 現在の状態・フラグに応じた反応
+        if not self.is_honest:
+            w["prof_i"] += 4.0
+            w["prof_tsune"] += 3.0
+        if self.raised_hand:
+            w["prof_hosano"] += 6.0
+        if self.has_kakomon:
+            w["prof_saga"] += 4.0
+            w["prof_ku"] = 0.0
+        if self.students <= 8 or self.gpa <= 0.70 or self.money < 3000:
+            w["prof_ki"] = 4.0
+        else:
+            w["prof_ki"] = 0.0
+
+        # 既出の先生はランダム出現率を大きく下げ、多様な先生が出現するようにする
+        for p in self.appeared_profs:
+            if p in w:
+                w[p] *= 0.05
+
+        return w
+
+    def _event_weights(self, route: str) -> Dict[str, float]:
+        if route == "study":
+            w = {
+                "evt_library": 6.0,
+                "evt_hand": 6.0,
+                "evt_textbook": 5.0 if self.money >= 6000 else 1.0,
+                "evt_senpai": 3.0,
+                "evt_arbeit": 2.0,
+                "evt_nomikai": 1.0,
+                "evt_daihen": 1.0,
+            }
+        elif route == "social":
+            w = {
+                "evt_nomikai": 6.0,
+                "evt_daihen": 5.0,
+                "evt_senpai": 4.0,
+                "evt_arbeit": 3.0,
+                "evt_library": 2.0,
+                "evt_hand": 1.0,
+                "evt_textbook": 1.0,
+            }
+        elif route == "money":
+            w = {
+                "evt_arbeit": 6.0,
+                "evt_textbook": 6.0 if self.money >= 6000 else 1.0,
+                "evt_senpai": 4.0,
+                "evt_library": 3.0,
+                "evt_hand": 2.0,
+                "evt_nomikai": 1.0,
+                "evt_daihen": 2.0,
+            }
+        else:
+            w = {
+                "evt_library": 3.0,
+                "evt_senpai": 3.0,
+                "evt_nomikai": 3.0,
+                "evt_arbeit": 3.0,
+                "evt_textbook": 3.0 if self.money >= 6000 else 1.0,
+                "evt_hand": 3.0,
+                "evt_daihen": 2.0,
+            }
+        if self.money < 6000:
+            w["evt_arbeit"] += 3.0
+        return w
+
     def _generate_row(self, target_step: int) -> List[str]:
-        """step 1..9 の1段（3レーン）を生成する。先生は全11種から重複なくランダム出現。"""
+        """step 1..9 の1段（3レーン）を選択連動ルールで生成する。"""
         if target_step == TOTAL_STEPS:
             return list(PRESENTATION_ROW)
 
         row: List[Optional[str]] = [None, None, None]
 
-        # 先生出現数: 0, 1, 2 のいずれか（平均約1.0人 -> 9ステップで9人前後、全員は出ない）
-        n_prof = self.rng.choices([0, 1, 2], weights=[15, 65, 20], k=1)[0]
-        n_prof = min(n_prof, len(self.remaining_professors))
-        chosen_profs = self.rng.sample(self.remaining_professors, n_prof)
+        # 序盤 (Step 1) は3方向の戦略を均等に比較できる初期配置にする
+        if target_step == 1:
+            e_study = self.rng.choice(["evt_library", "evt_hand"])
+            e_other = self.rng.choice(["evt_nomikai", "evt_arbeit", "evt_senpai"])
+            p_start = self.rng.choice(["prof_moro", "prof_ue", "prof_i", "prof_ku", "prof_ashi"])
+            tiles = [e_study, e_other, p_start]
+            self.rng.shuffle(tiles)
+            self.appeared_profs.append(p_start)
+            return tiles
+
+        # 序盤(Step 2..4)は先生1人+イベント2つ、後半(Step 5..9)は先生2人+イベント1つ
+        n_prof = 1 if target_step <= 4 else 2
+        route = self.current_route()
+
+        prof_w = self._prof_weights(target_step, route)
+        prof_keys = list(prof_w.keys())
+        chosen_profs = self._weighted_sample_without_replacement(
+            prof_keys, [prof_w[k] for k in prof_keys], n_prof
+        )
         for p in chosen_profs:
-            self.remaining_professors.remove(p)
+            if p not in self.appeared_profs:
+                self.appeared_profs.append(p)
 
         # 常○先生は巡回ルールに従い (target_step - 1) % 3 のレーンに配置
         if "prof_tsune" in chosen_profs:
@@ -272,16 +529,107 @@ class Game(GameBase):
         open_lanes = [i for i in range(N_LANES) if row[i] is None]
         self.rng.shuffle(open_lanes)
         for p in chosen_profs:
-            lane_i = open_lanes.pop()
-            row[lane_i] = p
+            row[open_lanes.pop()] = p
 
-        # 残りの空きレーンに行動・イベントマスを重複なし・課金教材は最大1個で配置
-        event_pool = list(EVENTS.keys())
-        chosen_events = self.rng.sample(event_pool, len(open_lanes))
+        evt_w = self._event_weights(route)
+        evt_keys = list(evt_w.keys())
+        chosen_events = self._weighted_sample_without_replacement(
+            evt_keys, [evt_w[k] for k in evt_keys], len(open_lanes)
+        )
         for lane_i, evt in zip(open_lanes, chosen_events):
             row[lane_i] = evt
 
         return [t for t in row if t is not None]
+
+    def _apply_ripple(self, tile_id: str) -> Optional[str]:
+        """t+1 の選択によって見えている次の段 (t+2) のマスを確定的に変化させる。"""
+        if not self.visible_rows or self.step_idx >= TOTAL_STEPS - 1:
+            return None
+        next_row = self.visible_rows[0]
+
+        if tile_id == "evt_library":
+            for i, tid in enumerate(next_row):
+                if tid in ("evt_nomikai", "evt_daihen"):
+                    next_row[i] = "evt_hand"
+                    return "図書館効果: 次段のサボり枠が[挙手]へ変化"
+            for i, tid in enumerate(next_row):
+                if ALL_TILES[tid].kind == "event" and tid not in ("evt_hand", "evt_textbook"):
+                    replacement = "evt_textbook" if (self.money >= 6000 and "evt_textbook" not in next_row) else "evt_hand"
+                    next_row[i] = replacement
+                    name = ALL_TILES[replacement].name
+                    return f"図書館効果: 次段に[{name}]が出現"
+            return None
+
+        if tile_id == "evt_senpai":
+            for i, tid in enumerate(next_row):
+                if ALL_TILES[tid].kind == "prof" and tid not in ("prof_moro", "prof_ki"):
+                    next_row[i] = "prof_moro"
+                    return "先輩コネ: 次段の先生1名が[諸○先生(オンデマ)]へ変化"
+            return None
+
+        if tile_id == "evt_nomikai":
+            if ALL_TILES[next_row[self.lane]].kind == "event":
+                next_row[self.lane] = "prof_i"
+                return "飲み会目立ち: 次段の正面に[伊○○先生]が出現"
+            for i, tid in enumerate(next_row):
+                if ALL_TILES[tid].kind == "event" and tid != "evt_arbeit":
+                    next_row[i] = "evt_arbeit"
+                    return "出費補充: 次段に[バイト]が出現"
+            return None
+
+        if tile_id == "evt_arbeit":
+            if self.money >= 6000 and "evt_textbook" not in next_row:
+                candidates = [i for i, tid in enumerate(next_row) if ALL_TILES[tid].kind == "event"]
+                if candidates:
+                    target_i = next((i for i in candidates if i != self.lane), candidates[0])
+                    next_row[target_i] = "evt_textbook"
+                    return "バイト収入: 次段に[課金教材]が出現"
+            return None
+
+        if tile_id == "evt_textbook":
+            if "prof_ari" not in next_row:
+                if "prof_saga" in next_row:
+                    idx = next_row.index("prof_saga")
+                    next_row[idx] = "prof_ari"
+                    return "教材対策: 次段の傾向変更が[有○先生(テスト)]へ変化"
+                for i, tid in enumerate(next_row):
+                    if ALL_TILES[tid].kind == "event":
+                        next_row[i] = "prof_ari"
+                        return "教材学習: 次段に[有○先生(テスト)]が出現"
+            return None
+
+        if tile_id == "evt_hand":
+            if "prof_hosano" not in next_row:
+                evts = [i for i, tid in enumerate(next_row) if ALL_TILES[tid].kind == "event"]
+                other_evts = [i for i in evts if i != self.lane]
+                if other_evts:
+                    next_row[other_evts[0]] = "prof_hosano"
+                    return "挙手注目: 次段に[H○san○先生]が出現"
+                other_profs = [
+                    i for i, tid in enumerate(next_row)
+                    if ALL_TILES[tid].kind == "prof" and i != self.lane
+                ]
+                if other_profs:
+                    next_row[other_profs[0]] = "prof_hosano"
+                    return "挙手注目: 次段の先生が[H○san○先生]へ変化"
+            return None
+
+        if tile_id == "evt_daihen":
+            patrol = self.step_idx % N_LANES
+            if next_row[patrol] != "prof_tsune":
+                next_row[patrol] = "prof_tsune"
+                return "代返発覚: 次段の巡回レーンに[常○先生]が出現"
+            return None
+
+        if tile_id == "prof_ku":
+            if "prof_saga" not in next_row:
+                for i, tid in enumerate(next_row):
+                    if ALL_TILES[tid].kind == "event":
+                        next_row[i] = "prof_saga"
+                        return "過去問流出: 次段に[嵯○先生(傾向変更)]が出現"
+            return None
+
+        return None
 
     def observe(self) -> Dict[str, object]:
         """ソルバー・UI用の公開観測情報（t+3 以降は None を返す）。"""
@@ -304,18 +652,42 @@ class Game(GameBase):
                 ])
             else:
                 visible_map.append(None)
+        gpa_stage, gpa_grade = gpa_stage_info(self.gpa)
         return {
             "step": self.step_idx,
             "lane": self.lane,
+            "parent_chosen": self.parent_chosen,
             "oyagacha_rank": self.oyagacha_rank,
+            "parent_options": [
+                {
+                    "parent_id": p.parent_id,
+                    "label": p.label,
+                    "students": p.students,
+                    "gpa": p.gpa,
+                    "money": p.money,
+                    "has_kakomon": p.has_kakomon,
+                    "is_honest": p.is_honest,
+                    "raised_hand": p.raised_hand,
+                    "summary": p.summary,
+                }
+                for p in PARENTS.values()
+            ],
             "students": self.students,
             "gpa": self.gpa,
+            "gpa_stage": gpa_stage,
+            "gpa_grade": gpa_grade,
             "money": self.money,
             "has_kakomon": self.has_kakomon,
             "is_honest": self.is_honest,
             "raised_hand": self.raised_hand,
             "bonus_total": self.bonus_total,
             "thesis_bonus": self.thesis_bonus,
+            "route_study": self.route_study,
+            "route_social": self.route_social,
+            "route_money": self.route_money,
+            "current_route": self.current_route(),
+            "last_ripple": self.last_ripple,
+            "appeared_profs": list(self.appeared_profs),
             "score": self.score(),
             "done": self.done(),
             "cleared": self.cleared,
@@ -330,6 +702,8 @@ class Game(GameBase):
     def legal_actions(self) -> List[str]:
         if self.done():
             return []
+        if not self.parent_chosen:
+            return list(PARENTS.keys())
         next_row = self.visible_rows[0]
         actions: List[str] = []
         for act_name in ACTIONS:
@@ -343,6 +717,33 @@ class Game(GameBase):
         return actions
 
     def step(self, action: str) -> None:
+        if not self.parent_chosen:
+            if action not in PARENTS:
+                raise ValueError(f"Invalid parent choice: {action}")
+            pspec = PARENTS[action]
+            self.parent_chosen = True
+            self.oyagacha_rank = pspec.label
+            self.students = pspec.students
+            self.gpa = pspec.gpa
+            self.money = pspec.money
+            self.has_kakomon = pspec.has_kakomon
+            self.is_honest = pspec.is_honest
+            self.raised_hand = pspec.raised_hand
+            self.history.append(f"親選択 [{pspec.label}] {pspec.summary}")
+            self.last_event = {
+                "step": 0,
+                "lane": self.lane,
+                "tile_id": pspec.parent_id,
+                "name": pspec.label,
+                "kind": "parent",
+                "note": pspec.summary,
+                "delta_students": pspec.students,
+                "delta_gpa": pspec.gpa,
+                "delta_money": pspec.money,
+                "delta_bonus": 0,
+            }
+            return
+
         if action not in ACTION_DELTA:
             raise ValueError(f"Invalid action: {action}")
         next_lane = self.lane + ACTION_DELTA[action]
@@ -386,34 +787,52 @@ class Game(GameBase):
             return
 
         note = self._apply_tile(tile_id)
-        self.gpa = round(self.gpa, 2)
-        self.history.append(f"Step {self.step_idx} [{spec.name}] {note}")
+        self.gpa = round(min(MAX_GPA, self.gpa), 2)
+        self._update_route(tile_id)
+
+        # ゲームオーバー判定
+        if self.students <= 0:
+            self.gameover_reason = "孤立退学（人数<=0）"
+        elif self.gpa <= 0.0:
+            self.gpa = 0.0
+            self.gameover_reason = "成績不良・除籍（GPA<=0.0）"
+        elif self.money < 0:
+            self.gameover_reason = "破産（所持金<0）"
+
+        if self.gameover_reason is not None:
+            self.last_ripple = None
+            self.history.append(f"Step {self.step_idx} [{spec.name}] {note}")
+            self.last_event = {
+                "step": self.step_idx,
+                "lane": self.lane,
+                "tile_id": tile_id,
+                "name": spec.name,
+                "kind": spec.kind,
+                "note": note,
+                "delta_students": self.students - prev_students,
+                "delta_gpa": round(self.gpa - prev_gpa, 2),
+                "delta_money": self.money - prev_money,
+                "delta_bonus": self.bonus_total - prev_bonus,
+            }
+            self.visible_rows = []
+            return
+
+        ripple_note = self._apply_ripple(tile_id)
+        self.last_ripple = ripple_note
+        full_note = f"{note} / {ripple_note}" if ripple_note else note
+        self.history.append(f"Step {self.step_idx} [{spec.name}] {full_note}")
         self.last_event = {
             "step": self.step_idx,
             "lane": self.lane,
             "tile_id": tile_id,
             "name": spec.name,
             "kind": spec.kind,
-            "note": note,
+            "note": full_note,
             "delta_students": self.students - prev_students,
             "delta_gpa": round(self.gpa - prev_gpa, 2),
             "delta_money": self.money - prev_money,
             "delta_bonus": self.bonus_total - prev_bonus,
         }
-
-        # ゲームオーバー判定
-        if self.students <= 0:
-            self.gameover_reason = "孤立退学（人数<=0）"
-            self.visible_rows = []
-            return
-        if self.gpa <= 0.0:
-            self.gameover_reason = "成績不良・除籍（GPA<=0.0）"
-            self.visible_rows = []
-            return
-        if self.money < 0:
-            self.gameover_reason = "破産（所持金<0）"
-            self.visible_rows = []
-            return
 
         # 視界2ステップ先（step_idx + 2）を新たに生成して追加
         next_visible_step = self.step_idx + 2
@@ -540,26 +959,26 @@ class Game(GameBase):
                 self.has_kakomon = True
                 return "過去問を入手!"
             self.gpa += 0.1
-            self.money += 20
-            return "過去問所持済: GPA+0.1, お金+20"
+            self.money += 2000
+            return "過去問所持済: GPA+0.1, +2,000円"
 
         if tile_id == "evt_nomikai":
             self.students += 12
             self.gpa -= 0.25
-            self.money -= 40
+            self.money -= 4000
             self.is_honest = False
-            return "人数+12, GPA-0.25, お金-40, 真面目=False"
+            return "人数+12, GPA-0.25, -4,000円, 真面目=False"
 
         if tile_id == "evt_arbeit":
-            self.money += 80
+            self.money += 8000
             self.gpa -= 0.15
             self.students -= 2
-            return "お金+80, GPA-0.15, 人数-2"
+            return "+8,000円, GPA-0.15, 人数-2"
 
         if tile_id == "evt_textbook":
-            self.money -= 60
+            self.money -= 6000
             self.gpa += 0.4
-            return "お金-60, GPA+0.4"
+            return "-6,000円, GPA+0.4"
 
         if tile_id == "evt_hand":
             self.raised_hand = True
@@ -568,9 +987,9 @@ class Game(GameBase):
 
         if tile_id == "evt_daihen":
             self.students += 4
-            self.money += 20
+            self.money += 2000
             self.is_honest = False
-            return "人数+4, お金+20, 真面目=False"
+            return "人数+4, +2,000円, 真面目=False"
 
         raise ValueError(f"Unknown tile_id: {tile_id}")
 
@@ -597,8 +1016,8 @@ class Game(GameBase):
             }
         return {
             "students": _rank_from_thresholds(self.students, (45, 30, 18, 10)),
-            "gpa": _rank_from_thresholds(self.gpa, (2.6, 2.0, 1.5, 1.0)),
-            "money": _rank_from_thresholds(self.money, (320, 220, 140, 70)),
+            "gpa": _rank_from_thresholds(self.gpa, (3.0, 2.2, 1.5, 0.8)),
+            "money": _rank_from_thresholds(self.money, (32000, 22000, 14000, 7000)),
             "total": _rank_from_thresholds(self.score(), (320, 240, 170, 110)),
         }
 
@@ -609,11 +1028,14 @@ class Game(GameBase):
         hand_str = "挙手" if self.raised_hand else "通常"
         runner = "  ".join(f"[P:{lane_names[i]}]" if i == self.lane else f"  {lane_names[i]}  " for i in range(N_LANES))
 
+        route_label = ROUTE_LABELS[self.current_route()]
+        _, gpa_grade = gpa_stage_info(self.gpa)
         lines = [
             "================================================================",
-            f" 爆増！単位＆学生軍団ランナー  | 親ガチャ: {self.oyagacha_rank}",
+            f" 爆増！単位＆学生軍団ランナー  | {self.oyagacha_rank} | ルート:{route_label}"
+            f"(研{self.route_study}/人{self.route_social}/資{self.route_money})",
             f" Step: {self.step_idx}/{TOTAL_STEPS}  現在レーン: {lane_names[self.lane]}  暫定/最終Score: {self.score():.0f}",
-            f" 人数:{self.students:>3} | GPA:{self.gpa:>4.2f} | お金:{self.money:>4} | ボーナス:{self.bonus_total:+4d} "
+            f" 人数:{self.students:>3} | GPA:{self.gpa:>4.2f}/4.00[{gpa_grade}] | お金:{self.money:>6,}円 | ボーナス:{self.bonus_total:+4d} "
             f"| 過去問:{kakomon_str} | 態度:{honest_str} | {hand_str}",
             f" 位置: {runner}",
             "----------------------------------------------------------------",
@@ -632,6 +1054,12 @@ class Game(GameBase):
                 )
             lines.append("================================================================")
             return "\n".join(lines)
+
+        if not self.parent_chosen:
+            lines.append(" 【親選択フェーズ】以下の5つの初期ビルドから開始親を選んでください:")
+            for p in PARENTS.values():
+                lines.append(f"  - {p.parent_id}: {p.label} | {p.summary}")
+            lines.append("----------------------------------------------------------------")
 
         for offset, row in enumerate(self.visible_rows):
             s_num = self.step_idx + 1 + offset

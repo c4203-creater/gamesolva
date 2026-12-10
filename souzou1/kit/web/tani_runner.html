@@ -6,97 +6,194 @@
 <title>爆増！単位＆学生軍団ランナー ～卒研発表を突破せよ～</title>
 <style>
   :root {
-    --bg: #12131f;
-    --panel: #1d2036;
-    --border: #4a5282;
+    --bg: #0d101c;
+    --panel: #191d33;
+    --panel-dark: #111426;
+    --border: #4a558c;
     --accent: #ffd166;
     --cyan: #5ce1e6;
     --green: #6ee7b7;
     --red: #ff6b6b;
+    --purple: #c084fc;
     --text: #f3f5ff;
-    --muted: #98a2d0;
+    --muted: #9aa5d6;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    padding: 14px;
-    background: var(--bg);
+    padding: 12px 16px 28px;
+    background: radial-gradient(circle at top, #181f3a 0%, #0b0d17 75%);
     color: var(--text);
-    font-family: "Courier New", "MS Gothic", monospace;
+    font-family: "Courier New", "Hiragino Kaku Gothic ProN", "Meiryo", monospace;
     display: flex;
     justify-content: center;
+    min-height: 100vh;
   }
   .wrap {
     width: 100%;
-    max-width: 980px;
+    max-width: 1260px;
     display: grid;
     gap: 12px;
   }
   .pixel-box {
     background: var(--panel);
     border: 3px solid var(--border);
-    box-shadow: 0 4px 0 #090a12;
-    padding: 10px 12px;
+    box-shadow: 0 5px 0 #070912;
+    padding: 12px 14px;
   }
-  .header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .title {
-    font-size: 18px;
+  .screen { display: none; }
+  .screen.active { display: grid; gap: 12px; }
+
+  .title-main {
+    font-size: clamp(20px, 2.8vw, 30px);
     font-weight: bold;
     color: var(--accent);
-    letter-spacing: 0.5px;
-  }
-  .controls-top {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-  input[type="number"], select {
-    background: #0e101c;
-    color: var(--text);
-    border: 2px solid var(--border);
-    padding: 5px 8px;
-    font-family: inherit;
-    font-size: 13px;
+    text-shadow: 0 3px 0 #080a12;
+    letter-spacing: 0.6px;
   }
   button {
-    background: #2f3763;
+    background: #2f3866;
     color: var(--text);
-    border: 2px solid #7582c7;
+    border: 2px solid #7987cf;
     box-shadow: 0 3px 0 #0a0c16;
-    padding: 6px 12px;
+    padding: 8px 14px;
     font-family: inherit;
     font-size: 13px;
     font-weight: bold;
     cursor: pointer;
+    transition: transform 0.08s ease, background 0.12s ease;
   }
-  button:hover:not(:disabled) { background: #3f4a85; transform: translateY(-1px); }
+  button:hover:not(:disabled) { background: #414e8d; transform: translateY(-1px); }
   button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #0a0c16; }
   button:disabled { opacity: 0.35; cursor: not-allowed; }
-  button.primary { background: #b45309; border-color: var(--accent); }
-  button.primary:hover:not(:disabled) { background: #d97706; }
+  button.primary {
+    background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+    border-color: var(--accent);
+    color: #fffbeb;
+    font-size: 15px;
+    padding: 11px 22px;
+  }
+  button.primary:hover:not(:disabled) { background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); }
+  input[type="number"], select {
+    background: #0d101c;
+    color: var(--text);
+    border: 2px solid var(--border);
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 13px;
+  }
 
-  .hud {
+  /* --- 画面1: ルール説明 --- */
+  .intro-hero {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 14px;
+    padding: 20px;
+    background: linear-gradient(135deg, #1b2240 0%, #14182c 100%);
+  }
+  .rule-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 10px;
+  }
+  .rule-card {
+    background: var(--panel-dark);
+    border: 2px solid #394474;
+    padding: 12px;
+    line-height: 1.55;
+    font-size: 13px;
+  }
+  .rule-card h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: var(--cyan);
+  }
+  .intro-start-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 2px dashed #394474;
+  }
+
+  /* --- 画面2: 初期ビルド選択 --- */
+  .build-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .build-card {
+    background: var(--panel-dark);
+    border: 3px solid #49568f;
+    box-shadow: 0 5px 0 #070912;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+  .build-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    background: #1c223f;
+  }
+  .build-card.hinted {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(92, 225, 230, 0.35), 0 5px 0 #070912;
+  }
+  .build-art {
+    width: 100%;
+    height: 120px;
+    background: #090c18;
+    border: 2px solid #353f6e;
+    image-rendering: pixelated;
+  }
+  .build-name { font-size: 15px; font-weight: bold; color: var(--accent); }
+  .build-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    font-size: 11px;
+  }
+  .build-stat-pill {
+    background: #171c34;
+    border: 1px solid #3b4678;
+    padding: 4px 5px;
+    text-align: center;
+  }
+  .build-stat-pill b { display: block; font-size: 13px; color: #fff; }
+  .build-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  /* --- 画面3: プレイ画面（フルワイド） --- */
+  .hud-compact {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 8px;
   }
+  @media (max-width: 900px) {
+    .hud-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
   .stat {
-    background: #121526;
-    border: 2px solid #353d66;
+    background: var(--panel-dark);
+    border: 2px solid #36406d;
     padding: 6px 8px;
   }
   .stat-label { font-size: 11px; color: var(--muted); }
-  .stat-val { font-size: 18px; font-weight: bold; margin-top: 2px; }
+  .stat-val { font-size: 17px; font-weight: bold; margin-top: 2px; white-space: nowrap; }
+  .badge-bar {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
   .badge {
     display: inline-block;
-    padding: 2px 7px;
+    padding: 2px 8px;
     font-size: 12px;
     font-weight: bold;
     border: 2px solid;
@@ -105,202 +202,395 @@
   .b-ok { background: #0f3a2e; border-color: var(--green); color: var(--green); }
   .b-warn { background: #3f151b; border-color: var(--red); color: var(--red); }
   .b-gold { background: #423007; border-color: var(--accent); color: var(--accent); }
+  .b-cyan { background: #0d3340; border-color: var(--cyan); color: var(--cyan); }
   .b-off { background: #1e2238; border-color: #464e7a; color: var(--muted); }
 
-  .main-grid {
+  .course-shell {
+    padding: 10px;
     display: grid;
-    grid-template-columns: 1.5fr 1fr;
-    gap: 12px;
+    gap: 8px;
   }
-  @media (max-width: 820px) {
-    .main-grid { grid-template-columns: 1fr; }
-  }
-
-  canvas {
+  canvas#gameCanvas {
     width: 100%;
     height: auto;
+    max-height: 70vh;
+    object-fit: contain;
     display: block;
-    background: #0d101b;
-    border: 3px solid #59639c;
+    background: #0a0d19;
+    border: 3px solid #5965a3;
     image-rendering: pixelated;
+    cursor: pointer;
   }
-
   .move-bar {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin-top: 10px;
   }
   .move-btn {
-    padding: 10px 6px;
+    padding: 9px 8px;
     font-size: 14px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
+    gap: 2px;
   }
   .move-sub { font-size: 11px; color: var(--muted); font-weight: normal; }
   .move-btn.hinted {
     outline: 3px solid var(--cyan);
     background: #174052;
   }
-
-  .side-panel { display: flex; flex-direction: column; gap: 10px; }
-  .tile-list { display: grid; gap: 6px; font-size: 12px; }
-  .tile-card {
-    background: #121526;
-    border: 2px solid #353d66;
-    padding: 6px 8px;
-  }
-  .tile-card.reachable { border-color: var(--accent); }
-  .tile-card.blocked { opacity: 0.45; border-color: var(--red); }
-  .tile-head { font-weight: bold; display: flex; justify-content: space-between; }
-  .tile-desc { color: var(--muted); margin-top: 2px; font-size: 11px; }
-
-  .log-box {
-    background: #0c0e18;
-    border: 2px solid #2c3356;
-    padding: 8px;
-    font-size: 12px;
-    max-height: 185px;
-    overflow-y: auto;
-    line-height: 1.45;
-  }
-  .rank-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin-top: 8px;
-  }
-  .rank-cell {
-    background: #101322;
-    border: 2px solid var(--accent);
-    text-align: center;
-    padding: 6px 4px;
-  }
-  .rank-letter { font-size: 20px; font-weight: bold; color: var(--accent); }
   .ai-bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
     align-items: center;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 2px dashed #353d66;
+    justify-content: space-between;
     font-size: 12px;
+    padding-top: 6px;
+    border-top: 2px dashed #353d66;
+  }
+
+  /* 下部：視界情報 & プルダウン進行ログ */
+  .lower-info {
+    display: grid;
+    gap: 10px;
+  }
+  .horizon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px;
+  }
+  .tile-card {
+    background: var(--panel-dark);
+    border: 2px solid #353d66;
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .tile-card.reachable { border-color: var(--accent); }
+  .tile-card.blocked { opacity: 0.45; border-color: var(--red); }
+  .tile-head { font-weight: bold; display: flex; justify-content: space-between; gap: 6px; }
+  .tile-desc { color: var(--muted); margin-top: 3px; font-size: 11px; }
+
+  details.log-dropdown {
+    background: var(--panel-dark);
+    border: 2px solid #353f6e;
+    padding: 8px 10px;
+  }
+  details.log-dropdown summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--cyan);
+    font-size: 13px;
+    user-select: none;
+  }
+  .log-box {
+    margin-top: 8px;
+    background: #090b15;
+    border: 2px solid #283052;
+    padding: 8px 10px;
+    font-size: 12px;
+    max-height: 210px;
+    overflow-y: auto;
+    line-height: 1.55;
+  }
+
+  /* --- 画面4: 大画面リザルト --- */
+  .result-hero {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+    background: linear-gradient(150deg, #1a2142 0%, #101428 100%);
+  }
+  .result-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 3px solid #3d487a;
+    padding-bottom: 14px;
+  }
+  .result-score-big {
+    font-size: clamp(34px, 5vw, 54px);
+    font-weight: bold;
+    color: var(--accent);
+    text-shadow: 0 4px 0 #070912;
+    line-height: 1.1;
+  }
+  .result-body {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 18px;
+    align-items: center;
+  }
+  @media (max-width: 860px) {
+    .result-body { grid-template-columns: 1fr; }
+  }
+  .radar-wrap {
+    background: #0b0e1b;
+    border: 3px solid #445088;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  canvas#radarCanvas {
+    width: 100%;
+    max-width: 460px;
+    height: auto;
+  }
+  .rank-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .rank-cell {
+    background: #0e1223;
+    border: 2px solid var(--accent);
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .rank-letter { font-size: 28px; font-weight: bold; color: var(--accent); }
+  .result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    padding-top: 8px;
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="pixel-box header">
-    <div>
-      <div class="title">爆増！単位＆学生軍団ランナー ～卒研発表を突破せよ～</div>
-      <div style="font-size:12px; color:var(--muted); margin-top:2px;">
-        キーボード [← / ↑ / →] または [A / W / D] でも移動できます（視界は先2ステップまで）
-      </div>
-    </div>
-    <div class="controls-top">
-      <label style="font-size:12px;">Seed:
-        <input id="seedInput" type="number" value="0" style="width:82px;" />
-      </label>
-      <button class="primary" onclick="startGame()">このSeedで開始</button>
-      <button onclick="randomSeedStart()">ランダムSeed</button>
-    </div>
-  </div>
 
-  <div class="pixel-box">
-    <div class="hud">
-      <div class="stat">
-        <div class="stat-label">親ガチャ / 進行</div>
-        <div class="stat-val" id="hudStep">-</div>
+  <!-- ==================== 画面1: ルール説明 ==================== -->
+  <section id="screenIntro" class="screen active">
+    <div class="pixel-box intro-hero">
+      <div>
+        <div class="title-main">爆増！単位＆学生軍団ランナー ～卒研発表を突破せよ～</div>
+        <div style="color:var(--muted); font-size:13px; margin-top:4px;">
+          仲間人数・GPA(0〜4.00)・資金(円)と状態を操り、未来のマップを書き換えながら10ステップ目の卒研発表を突破しよう！
+        </div>
       </div>
-      <div class="stat">
-        <div class="stat-label">仲間人数 (students)</div>
-        <div class="stat-val" id="hudStudents">-</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">GPA倍率</div>
-        <div class="stat-val" id="hudGpa">-</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">お金 (money)</div>
-        <div class="stat-val" id="hudMoney">-</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">ボーナス合計</div>
-        <div class="stat-val" id="hudBonus">-</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">暫定 / 最終Score</div>
-        <div class="stat-val" style="color:var(--accent);" id="hudScore">-</div>
-      </div>
-    </div>
-    <div style="margin-top:8px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;">
-      <div id="flagBadges"></div>
-      <div id="lastEventBanner" style="font-size:12px; color:var(--cyan);"></div>
-    </div>
-  </div>
 
-  <div class="main-grid">
-    <div class="pixel-box">
-      <canvas id="gameCanvas" width="540" height="430"></canvas>
-      <div class="move-bar">
-        <button id="btnLeft" class="move-btn" onclick="doStep('left')">
-          <span>◀ 左へ (left)</span>
-          <span class="move-sub" id="subLeft">-</span>
-        </button>
-        <button id="btnStay" class="move-btn" onclick="doStep('stay')">
-          <span>▲ まっすぐ (stay)</span>
-          <span class="move-sub" id="subStay">-</span>
-        </button>
-        <button id="btnRight" class="move-btn" onclick="doStep('right')">
-          <span>▶ 右へ (right)</span>
-          <span class="move-sub" id="subRight">-</span>
-        </button>
+      <div class="rule-grid">
+        <div class="rule-card">
+          <h3>1. 初期ビルドを選んでスタート</h3>
+          同じ Seed では最初のコースが共通です。まず先2手（Step 1〜2）や戦略を踏まえ、<b>5つの個性ある親ビルド</b>から1つを選んで出発します（SSRでも欠点があり万能ではありません）。
+        </div>
+        <div class="rule-card">
+          <h3>2. 選択で未来のマップが変化！</h3>
+          移動は <b>左 / 中央 / 右</b>（←↑→・A/W/D・またはコース内タイルを直接クリック）。踏んだマスに応じて次の段が<b>連鎖変化(Ripple)</b>し、選んだ傾向（研究・人脈・実利）で先の先生とイベントが変化します。
+        </div>
+        <div class="rule-card">
+          <h3>3. 見た目で状態を一目で把握</h3>
+          仲間は<b>実数に比例して増加</b>、学力(GPA 0〜4段階)は本の数＆オーラ、お金はコイン/札束の山で表現されます。態度が「真面目(青制服・メガネ)」か「不良(赤スカジャン・リーゼント)」かも一目で判別できます。
+        </div>
+        <div class="rule-card">
+          <h3>4. 退学条件と卒研発表 (Step 10)</h3>
+          途中で<b>人数 &lt;= 0 / GPA &lt;= 0.0 / 資金 &lt; 0円</b>になると即ゲームオーバー。Step 10では <b>共同(人数) / 理論(GPA) / 実装(資金)</b> の発表軸を選んで最終スコアが確定します。
+        </div>
       </div>
-      <div class="ai-bar">
-        <span style="color:var(--muted);">AIアドバイザー:</span>
-        <select id="solverSelect">
+
+      <div class="intro-start-bar">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <label style="font-size:13px;">マップ Seed:
+            <input id="seedInputIntro" type="number" value="0" style="width:92px;" />
+          </label>
+          <button onclick="randomizeIntroSeed()">ランダムSeed</button>
+        </div>
+        <button class="primary" onclick="goToBuildSelect()">ゲーム開始 ▶ 初期ビルド選択へ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 画面2: 初期ビルド選択のみ ==================== -->
+  <section id="screenBuild" class="screen">
+    <div class="pixel-box" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+      <div>
+        <div class="title-main" style="font-size:22px;">初期ビルドを選択してください</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+          5枚のビルドカードから1つ選ぶとゲーム画面へ進みます（Seed: <span id="buildSeedLabel">0</span>）
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <select id="buildSolverSelect">
           <option value="greedy">ソルバー1: 1手先貪欲</option>
           <option value="lookahead">ソルバー2: 視界2手全探索</option>
           <option value="montecarlo" selected>ソルバー3: モンテカルロ</option>
         </select>
-        <button id="btnHint" onclick="askHint(false)">おすすめ手を表示</button>
-        <button id="btnAiStep" onclick="askHint(true)">AIに1手打たせる</button>
-        <span id="hintLabel" style="color:var(--cyan);"></span>
+        <button onclick="askBuildHint()">AIのおすすめを見る</button>
+        <button onclick="showScreen('intro')">◀ ルール説明へ戻る</button>
+      </div>
+    </div>
+    <div id="buildHintBanner" style="display:none;" class="pixel-box"></div>
+    <div id="buildGrid" class="build-grid"></div>
+  </section>
+
+  <!-- ==================== 画面3: ゲームプレイ画面 ==================== -->
+  <section id="screenPlay" class="screen">
+    <div class="pixel-box" style="padding:9px 12px;">
+      <div class="hud-compact">
+        <div class="stat">
+          <div class="stat-label">ルート / 進行</div>
+          <div class="stat-val" id="hudStep">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">仲間人数</div>
+          <div class="stat-val" id="hudStudents">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">GPA (0〜4段階評価)</div>
+          <div class="stat-val" id="hudGpa">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">所持金 (円)</div>
+          <div class="stat-val" id="hudMoney">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">ボーナス合計</div>
+          <div class="stat-val" id="hudBonus">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">暫定スコア</div>
+          <div class="stat-val" style="color:var(--accent);" id="hudScore">-</div>
+        </div>
+      </div>
+      <div class="badge-bar">
+        <div id="flagBadges"></div>
+        <div id="lastEventBanner" style="font-size:12px; color:var(--cyan); font-weight:bold;"></div>
       </div>
     </div>
 
-    <div class="side-panel">
-      <div class="pixel-box">
-        <div style="font-weight:bold; color:var(--accent); margin-bottom:6px;" id="nextTitle">観測できる先2ステップ</div>
-        <div class="tile-list" id="tileList"></div>
+    <div class="pixel-box course-shell">
+      <canvas id="gameCanvas" width="1120" height="620" title="次の手(黄枠のタイル)をクリックして移動できます"></canvas>
+
+      <div class="move-bar" id="moveBar">
+        <button id="btnLeft" class="move-btn" onclick="doStep('left')">
+          <span>◀ 左へ (A / ←)</span>
+          <span class="move-sub" id="subLeft">-</span>
+        </button>
+        <button id="btnStay" class="move-btn" onclick="doStep('stay')">
+          <span>▲ まっすぐ (W / ↑)</span>
+          <span class="move-sub" id="subStay">-</span>
+        </button>
+        <button id="btnRight" class="move-btn" onclick="doStep('right')">
+          <span>▶ 右へ (D / →)</span>
+          <span class="move-sub" id="subRight">-</span>
+        </button>
       </div>
 
-      <div class="pixel-box" id="resultBox" style="display:none;">
-        <div style="font-weight:bold; font-size:15px;" id="resultTitle"></div>
-        <div class="rank-grid" id="rankGrid"></div>
+      <div class="ai-bar">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <span style="color:var(--muted);">AIアドバイザー:</span>
+          <select id="solverSelect">
+            <option value="greedy">ソルバー1: 1手先貪欲</option>
+            <option value="lookahead">ソルバー2: 視界2手全探索</option>
+            <option value="montecarlo" selected>ソルバー3: モンテカルロ</option>
+          </select>
+          <button id="btnHint" onclick="askHint(false)">おすすめ手</button>
+          <button id="btnAiStep" onclick="askHint(true)">AIに1手打たせる</button>
+          <span id="hintLabel" style="color:var(--cyan); font-weight:bold;"></span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button onclick="goToBuildSelect()">同じSeedでやり直す</button>
+          <button onclick="showScreen('intro')">ルール画面へ</button>
+        </div>
       </div>
+    </div>
 
-      <div class="pixel-box">
-        <div style="font-weight:bold; color:var(--muted); margin-bottom:6px;">進行ログ</div>
+    <!-- 視界情報と進行ログは下へ -->
+    <div class="pixel-box lower-info">
+      <div style="font-weight:bold; color:var(--accent); font-size:13px;" id="nextTitle">視界情報</div>
+      <div class="horizon-grid" id="tileList"></div>
+
+      <details class="log-dropdown" id="logDropdownPlay">
+        <summary>進行ログを開く / 閉じる（クリックで展開）</summary>
         <div class="log-box" id="logBox"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== 画面4: 終了後の大画面リザルト ==================== -->
+  <section id="screenResult" class="screen">
+    <div class="pixel-box result-hero">
+      <div class="result-top">
+        <div>
+          <div id="resultBadge" class="badge b-ok" style="margin-bottom:6px;">CLEAR</div>
+          <div id="resultTitle" class="title-main">卒研発表突破！</div>
+          <div id="resultSub" style="font-size:13px; color:var(--muted); margin-top:4px;"></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:12px; color:var(--muted);">FINAL SCORE</div>
+          <div id="resultBigScore" class="result-score-big">0</div>
+        </div>
+      </div>
+
+      <div class="result-body">
+        <div class="radar-wrap">
+          <div style="font-size:13px; font-weight:bold; color:var(--cyan); margin-bottom:4px;">
+            5軸バランス・レーダーチャート
+          </div>
+          <canvas id="radarCanvas" width="460" height="400"></canvas>
+        </div>
+
+        <div style="display:grid; gap:12px;">
+          <div class="rank-grid" id="rankGrid"></div>
+          <div id="resultStatsSummary" class="pixel-box" style="background:#0e1223; border-color:#3b4678; font-size:13px; line-height:1.7;"></div>
+          <details class="log-dropdown">
+            <summary>全ステップの進行ログを見る（クリックで展開）</summary>
+            <div class="log-box" id="resultLogBox"></div>
+          </details>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button onclick="showScreen('intro')">ルール説明へ戻る</button>
+        <button onclick="goToBuildSelect()">同じSeedで別ビルドを試す</button>
+        <button class="primary" onclick="playNewRandomSeed()">ランダムSeedで新しく遊ぶ ▶</button>
       </div>
     </div>
-  </div>
+  </section>
+
 </div>
 
 <script>
 const sessionId = "sess_" + Math.random().toString(36).slice(2, 10);
+let currentScreen = "intro";
 let state = null;
 let hintedAction = null;
-let popups = [];
+let buildHintedId = null;
+
+// アニメーション・演出用状態
 let animTick = 0;
+let visualLane = 1;
+let targetLane = 1;
+let shakeTicks = 0;
+let flashColor = null;
+let flashAlpha = 0;
+let rippleHighlightStep = -1;
+let rippleHighlightTicks = 0;
+let popups = [];
+let particles = [];
+let tileHitboxes = []; // Canvasクリック判定用
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
+
+function showScreen(name) {
+  currentScreen = name;
+  document.getElementById("screenIntro").classList.toggle("active", name === "intro");
+  document.getElementById("screenBuild").classList.toggle("active", name === "build");
+  document.getElementById("screenPlay").classList.toggle("active", name === "play");
+  document.getElementById("screenResult").classList.toggle("active", name === "result");
+}
+
+function formatYen(n) {
+  return Number(n || 0).toLocaleString("ja-JP") + "円";
+}
 
 async function apiPost(url, body) {
   const res = await fetch(url, {
@@ -311,29 +601,80 @@ async function apiPost(url, body) {
   return res.json();
 }
 
-async function startGame() {
-  const seed = Number(document.getElementById("seedInput").value || 0);
-  hintedAction = null;
-  popups = [];
-  document.getElementById("hintLabel").textContent = "";
-  state = await apiPost("/api/reset", { seed });
-  renderAll();
+function randomizeIntroSeed() {
+  document.getElementById("seedInputIntro").value = Math.floor(Math.random() * 10000);
 }
 
-function randomSeedStart() {
-  document.getElementById("seedInput").value = Math.floor(Math.random() * 10000);
-  startGame();
+async function playNewRandomSeed() {
+  randomizeIntroSeed();
+  await goToBuildSelect();
+}
+
+async function goToBuildSelect() {
+  const seed = Number(document.getElementById("seedInputIntro").value || 0);
+  document.getElementById("buildSeedLabel").textContent = seed;
+  document.getElementById("buildHintBanner").style.display = "none";
+  hintedAction = null;
+  buildHintedId = null;
+  popups = [];
+  particles = [];
+  visualLane = 1;
+  targetLane = 1;
+  state = await apiPost("/api/reset", { seed });
+  renderBuildCards();
+  showScreen("build");
+}
+
+async function askBuildHint() {
+  const solver = document.getElementById("buildSolverSelect").value;
+  const res = await apiPost("/api/hint", { solver });
+  if (!res.action) return;
+  buildHintedId = res.action;
+  const opt = (state.parent_options || []).find(p => p.parent_id === res.action);
+  const banner = document.getElementById("buildHintBanner");
+  banner.style.display = "block";
+  banner.style.color = "var(--cyan)";
+  banner.textContent = `AI推奨初期ビルド: ${opt ? opt.label : res.action}`;
+  renderBuildCards();
+}
+
+async function selectBuild(parentId) {
+  state = await apiPost("/api/step", { action: parentId });
+  visualLane = state.lane;
+  targetLane = state.lane;
+  hintedAction = null;
+  showScreen("play");
+  renderPlayAll();
 }
 
 async function doStep(action) {
-  if (!state || state.done || !state.legal_actions.includes(action)) return;
+  if (!state || state.done || !state.parent_chosen || !state.legal_actions.includes(action)) return;
+  const prevStudents = state.students;
+  const prevGpa = state.gpa;
+  const prevMoney = state.money;
   hintedAction = null;
   document.getElementById("hintLabel").textContent = "";
+
   state = await apiPost("/api/step", { action });
+  targetLane = state.lane;
+
   if (state.last_event) {
-    spawnEventPopups(state.last_event);
+    spawnStepEffects(state.last_event, prevStudents, prevGpa, prevMoney);
   }
-  renderAll();
+  if (state.last_ripple) {
+    rippleHighlightStep = state.step + 1;
+    rippleHighlightTicks = 85;
+  }
+
+  if (state.done) {
+    renderPlayAll();
+    setTimeout(() => {
+      renderResultScreen();
+      showScreen("result");
+    }, 520);
+  } else {
+    renderPlayAll();
+  }
 }
 
 async function askHint(autoPlay) {
@@ -345,55 +686,281 @@ async function askHint(autoPlay) {
     await doStep(res.action);
   } else {
     hintedAction = res.action;
-    document.getElementById("hintLabel").textContent = "推奨: " + res.action;
-    renderButtons();
+    const jp = { left: "左へ(left)", stay: "まっすぐ(stay)", right: "右へ(right)" }[res.action] || res.action;
+    document.getElementById("hintLabel").textContent = "推奨: " + jp;
+    renderPlayButtons();
   }
 }
 
-function spawnEventPopups(ev) {
-  const laneX = 95 + ev.lane * 175;
+/* ==================== 演出（ポップアップ＆パーティクル） ==================== */
+function spawnStepEffects(ev, prevS, prevG, prevM) {
+  const laneX = 215 + ev.lane * 345;
+  const baseY = 445;
   const parts = [];
   if (ev.delta_students) parts.push((ev.delta_students > 0 ? "+" : "") + ev.delta_students + "人");
   if (ev.delta_gpa) parts.push("GPA" + (ev.delta_gpa > 0 ? "+" : "") + ev.delta_gpa);
-  if (ev.delta_money) parts.push((ev.delta_money > 0 ? "+" : "") + ev.delta_money + "円");
+  if (ev.delta_money) parts.push((ev.delta_money > 0 ? "+" : "") + Number(ev.delta_money).toLocaleString("ja-JP") + "円");
   if (ev.delta_bonus) parts.push("B" + (ev.delta_bonus > 0 ? "+" : "") + ev.delta_bonus);
-  if (!parts.length) parts.push(ev.note.slice(0, 14));
+  if (!parts.length) parts.push(ev.note.slice(0, 18));
+
   parts.forEach((txt, idx) => {
+    const good = !txt.includes("-");
     popups.push({
       text: txt,
       x: laneX,
-      y: 315 - idx * 20,
-      life: 65,
-      good: !txt.includes("-"),
+      y: baseY - idx * 28,
+      life: 75,
+      good,
     });
+  });
+
+  const isBad = (ev.delta_gpa < 0 || ev.delta_bonus < 0 || ev.delta_students < -2);
+  if (isBad && ev.kind === "prof") {
+    shakeTicks = 16;
+    flashColor = "#ff4d6d";
+    flashAlpha = 0.28;
+  } else if (ev.delta_bonus >= 30 || ev.delta_gpa >= 0.3 || ev.delta_students >= 10) {
+    flashColor = "#ffd166";
+    flashAlpha = 0.20;
+  }
+
+  const pColor = isBad ? "#ff6b6b" : (ev.delta_money > 0 ? "#facc15" : "#6ee7b7");
+  for (let i = 0; i < 24; i++) {
+    const ang = (Math.PI * 2 * i) / 24 + Math.random() * 0.3;
+    const spd = 1.6 + Math.random() * 4.2;
+    particles.push({
+      x: laneX,
+      y: baseY + 25,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 1.2,
+      size: 4 + Math.floor(Math.random() * 4),
+      color: pColor,
+      life: 32 + Math.floor(Math.random() * 20),
+    });
+  }
+}
+
+/* ==================== 画面2: 初期ビルドカード描画 ==================== */
+function renderBuildCards() {
+  const grid = document.getElementById("buildGrid");
+  const opts = state.parent_options || [];
+  grid.innerHTML = opts.map(p => {
+    const hinted = buildHintedId === p.parent_id ? " hinted" : "";
+    const badges = [
+      p.is_honest ? `<span class="badge b-ok">真面目</span>` : `<span class="badge b-warn">不良</span>`,
+      p.has_kakomon ? `<span class="badge b-gold">過去問</span>` : "",
+      p.raised_hand ? `<span class="badge b-cyan">挙手済</span>` : "",
+    ].join("");
+    return `
+      <button class="build-card${hinted}" onclick="selectBuild('${p.parent_id}')">
+        <canvas class="build-art" id="art_${p.parent_id}" width="220" height="120"></canvas>
+        <div class="build-name">${p.label}</div>
+        <div>${badges}</div>
+        <div class="build-stats">
+          <div class="build-stat-pill">人数<b>${p.students}人</b></div>
+          <div class="build-stat-pill">GPA<b>${p.gpa.toFixed(2)}</b></div>
+          <div class="build-stat-pill">資金<b>${formatYen(p.money)}</b></div>
+        </div>
+        <div class="build-desc">${p.summary}</div>
+      </button>
+    `;
+  }).join("");
+
+  opts.forEach(p => {
+    const c = document.getElementById("art_" + p.parent_id);
+    if (c) drawBuildPortrait(c.getContext("2d"), p);
   });
 }
 
-function renderAll() {
+function drawBuildPortrait(c2, p) {
+  c2.imageSmoothingEnabled = false;
+  c2.fillStyle = "#090c18";
+  c2.fillRect(0, 0, 220, 120);
+  // 背景の雰囲気グリッド
+  c2.fillStyle = "#161d38";
+  for (let x = 0; x < 220; x += 16) c2.fillRect(x, 0, 1, 120);
+  for (let y = 0; y < 120; y += 16) c2.fillRect(0, y, 220, 1);
+
+  // 左側：仲間のミニキャラ列（人数を直感表現）
+  const minis = Math.min(12, Math.max(2, Math.round(p.students / 2.2)));
+  for (let i = 0; i < minis; i++) {
+    const mx = 18 + (i % 4) * 16;
+    const my = 78 + Math.floor(i / 4) * 13;
+    drawMiniPixelChar(c2, mx, my, p.is_honest, 1.3);
+  }
+
+  // 中央：主人公アイコン（真面目/不良）
+  drawHeroSprite(c2, 118, 66, p.is_honest, p.raised_hand, p.gpa, 3.0);
+
+  // 右側：お金山＆本/アイテム
+  drawMoneyPile(c2, 178, 92, p.money, 1.2);
+  drawBookStack(c2, 178, 44, p.gpa);
+  if (p.has_kakomon) {
+    c2.fillStyle = "#fde047";
+    c2.fillRect(142, 22, 18, 22);
+    c2.fillStyle = "#78350f";
+    c2.font = "bold 11px monospace";
+    c2.fillText("過", 145, 37);
+  }
+}
+
+/* ==================== ドット絵パーツ共通描画 ==================== */
+function px(c2, x, y, w, h, color) {
+  c2.fillStyle = color;
+  c2.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
+
+function drawMiniPixelChar(c2, cx, cy, isHonest, s = 1.5, stepPhase = 0) {
+  const hair = isHonest ? "#1e293b" : "#eab308";
+  const shirt = isHonest ? "#38bdf8" : "#fb7185";
+  px(c2, cx - 3*s, cy - 7*s, 6*s, 3*s, hair);
+  px(c2, cx - 3*s, cy - 4*s, 6*s, 4*s, "#f7c59f");
+  if (!isHonest) {
+    px(c2, cx - 3*s, cy - 3*s, 6*s, 1.2*s, "#111827"); // 不良サングラス
+  } else {
+    px(c2, cx - 2*s, cy - 3*s, 1*s, 1*s, "#111");
+    px(c2, cx + 1*s, cy - 3*s, 1*s, 1*s, "#111");
+  }
+  px(c2, cx - 4*s, cy, 8*s, 5*s, shirt);
+  px(c2, cx - 3*s, cy + 5*s, 2*s, stepPhase ? 3*s : 2*s, "#334155");
+  px(c2, cx + 1*s, cy + 5*s, 2*s, stepPhase ? 2*s : 3*s, "#334155");
+}
+
+function drawHeroSprite(c2, cx, cy, isHonest, raisedHand, gpa, s = 2.6) {
+  const step = Math.floor(animTick / 10) % 2;
+
+  // GPAオーラ（学力視覚化）
+  if (gpa >= 1.5) {
+    const auraColor = gpa >= 3.0 ? "rgba(250, 204, 21, 0.28)" : "rgba(92, 225, 230, 0.22)";
+    c2.fillStyle = auraColor;
+    c2.beginPath();
+    c2.arc(cx, cy, 13 * s, 0, Math.PI * 2);
+    c2.fill();
+  }
+
+  // 髪型：真面目(黒髪ピシッと) vs 不良(金髪リーゼント)
+  if (isHonest) {
+    px(c2, cx - 3.5*s, cy - 8.5*s, 7*s, 3.2*s, "#0f172a");
+  } else {
+    px(c2, cx - 4*s, cy - 10.5*s, 8.5*s, 3.5*s, "#facc15");
+    px(c2, cx - 2*s, cy - 12*s, 5*s, 2*s, "#fde047"); // リーゼント突起
+  }
+
+  // 顔
+  px(c2, cx - 3*s, cy - 5.3*s, 6*s, 4.3*s, "#fcd5b5");
+  if (isHonest) {
+    // キラッとメガネ
+    px(c2, cx - 2.8*s, cy - 4.2*s, 2.3*s, 1.5*s, "#1e293b");
+    px(c2, cx + 0.5*s, cy - 4.2*s, 2.3*s, 1.5*s, "#1e293b");
+    px(c2, cx - 0.5*s, cy - 3.7*s, 1*s, 0.7*s, "#60a5fa");
+  } else {
+    // グラサン＋ニヤリ
+    px(c2, cx - 3*s, cy - 4.3*s, 6*s, 1.7*s, "#111827");
+    px(c2, cx - 2.2*s, cy - 4*s, 1.8*s, 0.7*s, "#ef4444");
+    px(c2, cx + 0.6*s, cy - 4*s, 1.8*s, 0.7*s, "#ef4444");
+  }
+
+  // 服：真面目(青ブレザー+ネクタイ) vs 不良(赤スカジャン/学ラン)
+  const jacket = isHonest ? "#2563eb" : "#be123c";
+  const accent = isHonest ? "#93c5fd" : "#facc15";
+  px(c2, cx - 4*s, cy - 1*s, 8*s, 6.2*s, jacket);
+  px(c2, cx - 1*s, cy - 1*s, 2*s, 4.5*s, accent);
+
+  // 挙手ポーズ
+  if (raisedHand) {
+    px(c2, cx + 4*s, cy - 8.5*s, 2*s, 8*s, "#fcd5b5");
+    px(c2, cx + 3.5*s, cy - 10*s, 3*s, 2.2*s, "#facc15");
+  }
+
+  // 足
+  px(c2, cx - 3*s, cy + 5.2*s, 2.2*s, step ? 3.2*s : 2.2*s, "#1e293b");
+  px(c2, cx + 0.8*s, cy + 5.2*s, 2.2*s, step ? 2.2*s : 3.2*s, "#1e293b");
+
+  // 真面目/不良バッジを頭上左に小さく
+  c2.font = `bold ${Math.round(4.5*s)}px monospace`;
+  c2.textAlign = "center";
+  c2.fillStyle = isHonest ? "#60a5fa" : "#fb7185";
+  c2.fillText(isHonest ? "真面目" : "不良!", cx, cy - 13.5*s);
+}
+
+function drawBookStack(c2, x, y, gpa) {
+  // GPA 0〜4段階に応じて参考書が最大4冊積まれる
+  const count = gpa >= 3.5 ? 4 : (gpa >= 2.5 ? 3 : (gpa >= 1.5 ? 2 : (gpa >= 0.5 ? 1 : 0)));
+  const colors = ["#38bdf8", "#34d399", "#a78bfa", "#facc15"];
+  if (count === 0) {
+    c2.fillStyle = "#ef4444";
+    c2.font = "bold 11px monospace";
+    c2.fillText("学力危機", x - 20, y);
+    return;
+  }
+  for (let i = 0; i < count; i++) {
+    const by = y - i * 8;
+    px(c2, x - 12, by, 24, 7, colors[i]);
+    px(c2, x - 10, by + 2, 18, 2, "#f8fafc");
+  }
+}
+
+function drawMoneyPile(c2, x, y, money, scale = 1.0) {
+  // お金の量に応じてコイン＆札束が視覚的に増減
+  if (money < 3000) {
+    // 貧乏・空財布表現
+    px(c2, x - 10*scale, y - 8*scale, 20*scale, 12*scale, "#475569");
+    c2.fillStyle = "#94a3b8";
+    c2.font = `bold ${Math.round(10*scale)}px monospace`;
+    c2.textAlign = "center";
+    c2.fillText("金欠", x, y + 14*scale);
+    return;
+  }
+  const coins = Math.min(10, Math.max(1, Math.floor(money / 2500)));
+  for (let i = 0; i < coins; i++) {
+    const col = i % 3;
+    const row = Math.floor(i / 3);
+    const cx = x - 14*scale + col * 11*scale;
+    const cy = y - row * 6*scale;
+    px(c2, cx, cy, 10*scale, 5*scale, "#facc15");
+    px(c2, cx + 1*scale, cy + 1*scale, 8*scale, 2*scale, "#fef08a");
+  }
+  if (money >= 12000) {
+    // 12,000円以上で緑の札束も追加
+    const bills = Math.min(4, Math.floor(money / 8000));
+    for (let b = 0; b < bills; b++) {
+      px(c2, x + 12*scale, y - 6*scale - b * 5*scale, 18*scale, 5*scale, "#10b981");
+      px(c2, x + 18*scale, y - 6*scale - b * 5*scale, 5*scale, 5*scale, "#fef3c7");
+    }
+  }
+}
+
+/* ==================== 画面3: プレイ画面描画 ==================== */
+function renderPlayAll() {
   if (!state) return;
-  document.getElementById("hudStep").textContent = `${state.oyagacha_rank} / ${state.step}/10`;
-  document.getElementById("hudStudents").textContent = state.students;
-  document.getElementById("hudGpa").textContent = state.gpa.toFixed(2);
-  document.getElementById("hudMoney").textContent = state.money;
+  const routeNames = { balanced: "均衡", study: "研究", social: "人脈", money: "実利" };
+  const routeLbl = routeNames[state.current_route] || "均衡";
+  document.getElementById("hudStep").textContent = `${routeLbl} / ${state.step}/10`;
+  document.getElementById("hudStudents").textContent = `${state.students}人`;
+  const gpaGrade = state.gpa_grade ? ` [${state.gpa_grade}]` : "";
+  document.getElementById("hudGpa").innerHTML = `${state.gpa.toFixed(2)}<span style="font-size:11px;color:var(--muted);">/4.00</span><span style="font-size:12px;color:var(--cyan);">${gpaGrade}</span>`;
+  document.getElementById("hudMoney").textContent = formatYen(state.money);
   document.getElementById("hudBonus").textContent = (state.bonus_total >= 0 ? "+" : "") + state.bonus_total;
   document.getElementById("hudScore").textContent = Math.round(state.score);
 
-  const flags = [];
-  flags.push(`<span class="badge ${state.has_kakomon ? 'b-gold' : 'b-off'}">過去問: ${state.has_kakomon ? '所持' : 'なし'}</span>`);
-  flags.push(`<span class="badge ${state.is_honest ? 'b-ok' : 'b-warn'}">態度: ${state.is_honest ? '真面目' : '不良'}</span>`);
-  flags.push(`<span class="badge ${state.raised_hand ? 'b-gold' : 'b-off'}">挙手: ${state.raised_hand ? '準備OK' : '通常'}</span>`);
+  const flags = [
+    `<span class="badge b-gold">親: ${state.oyagacha_rank}</span>`,
+    `<span class="badge ${state.is_honest ? 'b-ok' : 'b-warn'}">態度: ${state.is_honest ? '真面目' : '不良'}</span>`,
+    `<span class="badge ${state.has_kakomon ? 'b-gold' : 'b-off'}">過去問: ${state.has_kakomon ? '所持' : 'なし'}</span>`,
+    `<span class="badge ${state.raised_hand ? 'b-cyan' : 'b-off'}">挙手: ${state.raised_hand ? '準備OK' : '通常'}</span>`,
+    `<span class="badge b-off">研:${state.route_study ?? 0} 人:${state.route_social ?? 0} 資:${state.route_money ?? 0}</span>`,
+  ];
   document.getElementById("flagBadges").innerHTML = flags.join("");
 
   const banner = document.getElementById("lastEventBanner");
-  banner.textContent = state.last_event ? `直前: ${state.last_event.name}（${state.last_event.note}）` : "Step 1 のレーンを選択してください";
+  banner.textContent = state.last_event ? `直前: ${state.last_event.name}（${state.last_event.note}）` : "最初のレーンを選択してください";
 
-  renderButtons();
+  renderPlayButtons();
   renderTileList();
-  renderResult();
   renderLogs();
 }
 
-function renderButtons() {
+function renderPlayButtons() {
   const legal = new Set(state.legal_actions || []);
   const row0 = (state.visible_details && state.visible_details[0]) || [];
   const map = [
@@ -410,7 +977,7 @@ function renderButtons() {
       sub.textContent = "レーン外";
     } else if (row0[m.target]) {
       const t = row0[m.target];
-      sub.textContent = t.cost_money > state.money ? `${t.name} (資金不足)` : t.name;
+      sub.textContent = t.cost_money > state.money ? `${t.name} (資金不足)` : `${t.name} | ${t.summary}`;
     } else {
       sub.textContent = "-";
     }
@@ -424,16 +991,15 @@ function renderTileList() {
   const title = document.getElementById("nextTitle");
   if (state.done) {
     title.textContent = "探索終了";
-    list.innerHTML = `<div class="tile-card">全ステップ終了しました。別Seedでも再挑戦できます。</div>`;
+    list.innerHTML = "";
     return;
   }
-  title.textContent = `視界情報（Step ${state.step + 1} 〜 ${Math.min(10, state.step + 2)}）`;
+  title.textContent = `詳細テキスト（Step ${state.step + 1} 〜 ${Math.min(10, state.step + 2)}）`;
   const lanes = ["左(0)", "中(1)", "右(2)"];
   const html = [];
   (state.visible_details || []).forEach((row, offset) => {
     const sNum = state.step + 1 + offset;
     const tag = offset === 0 ? "次の手 (移動可能枠=黄枠)" : "2手先 (視界端)";
-    html.push(`<div style="color:${offset === 0 ? 'var(--accent)' : 'var(--cyan)'}; font-weight:bold; margin-top:4px;">Step ${sNum}: ${tag}</div>`);
     row.forEach((tile, li) => {
       const reachable = offset === 0 && Math.abs(li - state.lane) <= 1;
       const blocked = offset === 0 && tile.cost_money > state.money;
@@ -441,94 +1007,37 @@ function renderTileList() {
       const kindBadge = tile.kind === "prof" ? "先生" : (tile.kind === "pres" ? "卒研" : "行動");
       html.push(
         `<div class="${cls}">` +
-        `<div class="tile-head"><span>[${lanes[li]}] ${tile.name}</span><span>${kindBadge}</span></div>` +
+        `<div class="tile-head"><span>Step${sNum} [${lanes[li]}] ${tile.name}</span><span>${kindBadge}</span></div>` +
         `<div class="tile-desc">${tile.summary}</div>` +
         `</div>`
       );
     });
   });
-  if (state.step + 3 <= 10) {
-    html.push(`<div style="color:var(--muted); margin-top:4px;">Step ${state.step + 3}〜10: [ ??? | ??? | ??? ]（視界外）</div>`);
-  }
   list.innerHTML = html.join("");
 }
 
-function renderResult() {
-  const box = document.getElementById("resultBox");
-  if (!state.done) {
-    box.style.display = "none";
-    return;
-  }
-  box.style.display = "block";
-  const title = document.getElementById("resultTitle");
-  if (state.gameover_reason) {
-    title.style.color = "var(--red)";
-    title.textContent = `GAME OVER: ${state.gameover_reason}`;
-  } else {
-    title.style.color = "var(--green)";
-    title.textContent = `卒研発表突破！ 最終Score: ${Math.round(state.score)}`;
-  }
-  const r = state.ranks || {};
-  const cells = [
-    ["人数", r.students],
-    ["GPA", r.gpa],
-    ["お金", r.money],
-    ["総合", r.total],
-  ];
-  document.getElementById("rankGrid").innerHTML = cells.map(
-    ([label, val]) => `<div class="rank-cell"><div style="font-size:11px;color:var(--muted);">${label}</div><div class="rank-letter">${val}</div></div>`
-  ).join("");
-}
-
 function renderLogs() {
-  const box = document.getElementById("logBox");
   const lines = state.history || [];
-  box.innerHTML = lines.length ? lines.map(x => `<div>${x}</div>`).join("") : "<div style='color:var(--muted);'>まだ行動していません</div>";
-  box.scrollTop = box.scrollHeight;
+  const html = lines.length ? lines.map(x => `<div>・${x}</div>`).join("") : "<div style='color:var(--muted);'>まだ行動していません</div>";
+  document.getElementById("logBox").innerHTML = html;
+  document.getElementById("resultLogBox").innerHTML = html;
 }
 
-// --- ドット絵描画ヘルパー ---
-function drawPxRect(x, y, w, h, color) {
-  ctx.fillStyle = color;
-  ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-}
-
-function drawStudentSprite(cx, cy, colorShirt, scale = 2) {
-  const s = scale;
-  // 頭・髪
-  drawPxRect(cx - 3*s, cy - 8*s, 6*s, 3*s, "#1e1b2e");
-  drawPxRect(cx - 3*s, cy - 5*s, 6*s, 4*s, "#f7c59f");
-  // 目
-  drawPxRect(cx - 2*s, cy - 4*s, 1*s, 1*s, "#111");
-  drawPxRect(cx + 1*s, cy - 4*s, 1*s, 1*s, "#111");
-  // 服
-  drawPxRect(cx - 4*s, cy - 1*s, 8*s, 6*s, colorShirt);
-  // 足（走りアニメ）
-  const step = Math.floor(animTick / 10) % 2;
-  drawPxRect(cx - 3*s, cy + 5*s, 2*s, step ? 3*s : 2*s, "#2c3554");
-  drawPxRect(cx + 1*s, cy + 5*s, 2*s, step ? 2*s : 3*s, "#2c3554");
-}
-
+/* ==================== コース Canvas 描画（フルワイド・レール内情報・人数比例） ==================== */
 function drawTileIcon(cx, cy, tile) {
   if (tile.kind === "prof") {
-    // 先生ドット絵（メガネ・白衣/スーツ）
     const robe = tile.tile_id === "prof_ki" ? "#34d399" : (tile.tile_id === "prof_saga" ? "#ef4444" : "#93c5fd");
-    drawPxRect(cx - 8, cy - 14, 16, 6, "#cbd5e1");
-    drawPxRect(cx - 7, cy - 8, 14, 7, "#fcd5b5");
-    // メガネ
-    drawPxRect(cx - 6, cy - 6, 5, 3, "#111827");
-    drawPxRect(cx + 1, cy - 6, 5, 3, "#111827");
-    drawPxRect(cx - 1, cy - 5, 2, 1, "#111827");
-    // 服＋ネクタイ
-    drawPxRect(cx - 9, cy - 1, 18, 12, robe);
-    drawPxRect(cx - 2, cy - 1, 4, 9, "#dc2626");
+    px(ctx, cx - 9, cy - 14, 18, 6, "#cbd5e1");
+    px(ctx, cx - 8, cy - 8, 16, 7, "#fcd5b5");
+    px(ctx, cx - 7, cy - 6, 6, 3, "#111827");
+    px(ctx, cx + 1, cy - 6, 6, 3, "#111827");
+    px(ctx, cx - 10, cy - 1, 20, 13, robe);
+    px(ctx, cx - 2, cy - 1, 4, 10, "#dc2626");
   } else if (tile.kind === "pres") {
-    // 卒研発表（演台・スクリーン）
-    drawPxRect(cx - 14, cy - 12, 28, 16, "#fef08a");
-    drawPxRect(cx - 12, cy - 10, 24, 12, "#1e3a8a");
-    drawPxRect(cx - 8, cy + 4, 16, 8, "#b45309");
+    px(ctx, cx - 16, cy - 12, 32, 18, "#fef08a");
+    px(ctx, cx - 13, cy - 9, 26, 12, "#1e3a8a");
+    px(ctx, cx - 9, cy + 6, 18, 7, "#b45309");
   } else {
-    // 行動イベント（色別アイコン）
     const colorMap = {
       evt_library: "#60a5fa",
       evt_senpai: "#f59e0b",
@@ -539,125 +1048,388 @@ function drawTileIcon(cx, cy, tile) {
       evt_daihen: "#fb7185",
     };
     const col = colorMap[tile.tile_id] || "#94a3b8";
-    drawPxRect(cx - 11, cy - 11, 22, 22, col);
-    drawPxRect(cx - 8, cy - 8, 16, 16, "#0f172a");
-    drawPxRect(cx - 5, cy - 5, 10, 10, col);
+    px(ctx, cx - 12, cy - 12, 24, 24, col);
+    px(ctx, cx - 8, cy - 8, 16, 16, "#0f172a");
+    px(ctx, cx - 5, cy - 5, 10, 10, col);
   }
 }
 
-function drawCanvas() {
+function wrapLines(text, maxChars) {
+  const tokens = text.split("・");
+  const lines = [];
+  let cur = "";
+  for (const tok of tokens) {
+    const add = cur ? "・" + tok : tok;
+    if ((cur + add).length > maxChars && cur) {
+      lines.push(cur);
+      cur = tok;
+    } else {
+      cur += add;
+    }
+  }
+  if (cur) lines.push(cur);
+  if (lines.length > 3) {
+    lines[2] = lines[2].slice(0, maxChars - 1) + "…";
+    return lines.slice(0, 3);
+  }
+  return lines;
+}
+
+function drawCourseCanvas() {
   animTick++;
+  if (currentScreen !== "play") {
+    requestAnimationFrame(drawCourseCanvas);
+    return;
+  }
+
+  // スムーズレーン移動
+  visualLane += (targetLane - visualLane) * 0.24;
+  if (Math.abs(targetLane - visualLane) < 0.01) visualLane = targetLane;
+  if (rippleHighlightTicks > 0) rippleHighlightTicks--;
+
+  ctx.save();
+  if (shakeTicks > 0) {
+    shakeTicks--;
+    const mag = shakeTicks * 0.6;
+    ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+  }
+
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // 背景（夜キャンパス風ドット背景）
-  drawPxRect(0, 0, 540, 430, "#0e1324");
-  drawPxRect(25, 0, 490, 430, "#192038");
+  // 背景（夜キャンパス）
+  px(ctx, 0, 0, 1120, 620, "#0b0f1e");
+  px(ctx, 30, 0, 1060, 620, "#141a32");
 
-  // 3レーン道路区切り
+  // 3レーン道路
   for (let i = 0; i < 3; i++) {
-    const rx = 35 + i * 165;
-    drawPxRect(rx, 0, 140, 430, "#212947");
+    const rx = 50 + i * 345;
+    px(ctx, rx, 0, 330, 620, "#1c2444");
+    // レーンラベル上部
+    ctx.fillStyle = "rgba(154, 165, 214, 0.25)";
+    ctx.font = "bold 12px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(["LEFT (0)", "CENTER (1)", "RIGHT (2)"][i], rx + 165, 608);
   }
-  ctx.fillStyle = "#525e8c";
-  for (let y = (animTick * 2) % 32 - 32; y < 430; y += 32) {
-    ctx.fillRect(186, y, 4, 16);
-    ctx.fillRect(351, y, 4, 16);
+  // 道路白線アニメ
+  ctx.fillStyle = "#4c598c";
+  for (let y = (animTick * 2.5) % 44 - 44; y < 620; y += 44) {
+    ctx.fillRect(386, y, 5, 22);
+    ctx.fillRect(731, y, 5, 22);
   }
 
-  // 奥の視界外フォグ（t+3以降）
-  drawPxRect(25, 0, 490, 62, "#0a0c15");
-  ctx.fillStyle = "#64748b";
-  ctx.font = "bold 13px monospace";
+  // 最上段：視界外フォグ
+  px(ctx, 30, 0, 1060, 48, "#080b15");
+  ctx.fillStyle = "#7c89bd";
+  ctx.font = "bold 14px monospace";
   ctx.textAlign = "center";
   if (state && state.step + 3 <= 10) {
-    ctx.fillText(`???  視界外 (Step ${state.step + 3}〜10)  ???`, 270, 36);
+    ctx.fillText(`???  視界外エリア (Step ${state.step + 3}〜10 はあなたの選択・ルートに応じて変化！)  ???`, 560, 30);
   } else {
-    ctx.fillText("GOAL: 卒研発表エリア", 270, 36);
+    ctx.fillText("★ FINAL GOAL: 卒研発表エリア ★", 560, 30);
   }
 
-  // 視界2ステップを描画（offset 1 が上段 t+2, offset 0 が下段 t+1）
+  // レール内タイル描画（offset 1 が上段 t+2, offset 0 が下段 t+1）
+  tileHitboxes = [];
   if (state && !state.done && state.visible_details) {
-    const rowY = [195, 80];
+    const rowY = [235, 62];
+    const rowH = [152, 138];
     state.visible_details.forEach((row, offset) => {
       const y = rowY[offset];
+      const h = rowH[offset];
       const stepNum = state.step + 1 + offset;
+      const isRippledRow = (stepNum === rippleHighlightStep && rippleHighlightTicks > 0);
+
       ctx.fillStyle = offset === 0 ? "#ffd166" : "#5ce1e6";
-      ctx.font = "bold 11px monospace";
+      ctx.font = "bold 13px monospace";
       ctx.textAlign = "left";
-      ctx.fillText(`Step ${stepNum}${offset === 0 ? " (次の手)" : " (2手先)"}`, 36, y - 4);
+      ctx.fillText(
+        `Step ${stepNum}${offset === 0 ? " 【次の手：クリックでも移動可】" : " 【2手先】"}` + (isRippledRow ? "  ★連鎖変化!" : ""),
+        54,
+        y - 6
+      );
 
       row.forEach((tile, li) => {
-        const bx = 42 + li * 165;
+        const bx = 62 + li * 345;
+        const bw = 306;
         const reachable = offset === 0 && Math.abs(li - state.lane) <= 1;
         const blocked = offset === 0 && tile.cost_money > state.money;
-        const border = blocked ? "#ef4444" : (reachable ? "#ffd166" : (offset === 0 ? "#475569" : "#2e5f73"));
+        const actionName = li < state.lane ? "left" : (li === state.lane ? "stay" : "right");
+        const isHinted = offset === 0 && hintedAction === actionName;
 
-        drawPxRect(bx, y, 126, 86, border);
-        drawPxRect(bx + 3, y + 3, 120, 80, blocked ? "#2a1419" : "#12182d");
+        let border = offset === 0 ? "#475569" : "#2f5f75";
+        if (reachable) border = "#ffd166";
+        if (isRippledRow) border = animTick % 12 < 6 ? "#5ce1e6" : "#facc15";
+        if (isHinted) border = "#5ce1e6";
+        if (blocked) border = "#ef4444";
 
-        drawTileIcon(bx + 63, y + 30, tile);
+        px(ctx, bx, y, bw, h, border);
+        px(ctx, bx + 4, y + 4, bw - 8, h - 8, blocked ? "#2a141c" : (reachable ? "#131b36" : "#0f152a"));
 
+        if (offset === 0 && reachable && !blocked) {
+          tileHitboxes.push({ x: bx, y, w: bw, h, action: actionName });
+        }
+
+        // アイコン＋名前（上半分）
+        drawTileIcon(bx + 36, y + 32, tile);
+        ctx.textAlign = "left";
         ctx.fillStyle = blocked ? "#fca5a5" : "#f8fafc";
-        ctx.font = "bold 11px monospace";
-        ctx.textAlign = "center";
-        const label = tile.name.length > 10 ? tile.name.slice(0, 10) : tile.name;
-        ctx.fillText(label, bx + 63, y + 59);
+        ctx.font = "bold 15px monospace";
+        ctx.fillText(tile.name, bx + 64, y + 30);
 
-        ctx.fillStyle = tile.kind === "prof" ? "#93c5fd" : (tile.kind === "pres" ? "#fde047" : "#6ee7b7");
-        ctx.font = "10px monospace";
+        // 種類タグ（右上）
         const tag = blocked ? "資金不足" : (tile.kind === "prof" ? "先生" : (tile.kind === "pres" ? "卒研発表" : "イベント"));
-        ctx.fillText(tag, bx + 63, y + 74);
+        ctx.fillStyle = blocked ? "#ff6b6b" : (tile.kind === "prof" ? "#93c5fd" : (tile.kind === "pres" ? "#fde047" : "#6ee7b7"));
+        ctx.font = "bold 12px monospace";
+        ctx.fillText(`[${tag}]`, bx + 64, y + 48);
+
+        // 効果詳細をレール内に直接表示！（視線移動ゼロ）
+        px(ctx, bx + 10, y + 58, bw - 20, h - 68, "#0a0e1d");
+        const summaryLines = wrapLines(tile.summary, 24);
+        ctx.fillStyle = blocked ? "#fca5a5" : "#dbeafe";
+        ctx.font = "12px monospace";
+        summaryLines.forEach((ln, idx) => {
+          ctx.fillText(ln, bx + 16, y + 77 + idx * 18);
+        });
       });
     });
   }
 
-  // プレイヤー＆学生軍団を描画
+  // ==================== プレイヤー＆軍団・学力・お金をコース上で視覚化 ====================
   if (state) {
-    const px = 105 + state.lane * 165;
-    const py = 355;
-    // 軍団のフォロワー（最大16体表示）
-    const followers = Math.min(16, Math.max(0, state.students - 1));
+    const pxCenter = 215 + visualLane * 345;
+    const pyCenter = 456;
+
+    // 1. 人数の数値に比例した仲間キャラクター表示（上限16撤廃 -> 最大60人まで実数描画）
+    const followers = Math.min(60, Math.max(0, state.students - 1));
+    const cols = 10;
     for (let i = 0; i < followers; i++) {
-      const row = Math.floor(i / 4);
-      const col = i % 4;
-      const fx = px - 27 + col * 18 + (row % 2 ? 4 : -4);
-      const fy = py + 24 + row * 12;
-      drawStudentSprite(fx, fy, i % 2 === 0 ? "#38bdf8" : "#818cf8", 1.3);
+      const r = Math.floor(i / cols);
+      const col = i % cols;
+      const fx = pxCenter - 118 + col * 26 + (r % 2 ? 7 : -7);
+      const fy = pyCenter + 46 + r * 17;
+      drawMiniPixelChar(ctx, fx, fy, state.is_honest, 1.45, (Math.floor(animTick / 8) + i) % 2);
     }
-    // 主人公（黄色ユニフォーム）
-    drawStudentSprite(px, py, state.raised_hand ? "#facc15" : "#f97316", 2.4);
+
+    // 2. お金の視覚化（主人公の左側）
+    drawMoneyPile(ctx, pxCenter - 92, pyCenter + 10, state.money, 1.3);
+
+    // 3. 学力(GPA)の視覚化（主人公の右側）
+    drawBookStack(ctx, pxCenter + 88, pyCenter + 14, state.gpa);
+    ctx.fillStyle = "#93c5fd";
+    ctx.font = "bold 11px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(`GPA ${state.gpa.toFixed(2)}`, pxCenter + 88, pyCenter + 30);
+
+    // 4. 主人公（真面目/不良・挙手・過去問）
+    drawHeroSprite(ctx, pxCenter, pyCenter, state.is_honest, state.raised_hand, state.gpa, 2.7);
     if (state.has_kakomon) {
-      drawPxRect(px + 12, py - 12, 10, 12, "#fde047");
+      px(ctx, pxCenter + 18, pyCenter - 22, 16, 20, "#fde047");
       ctx.fillStyle = "#78350f";
-      ctx.font = "bold 9px monospace";
+      ctx.font = "bold 12px monospace";
       ctx.textAlign = "center";
-      ctx.fillText("過", px + 17, py - 3);
+      ctx.fillText("過", pxCenter + 26, pyCenter - 8);
     }
+
+    // 人数・所持金のライブバッジ（主人公直下）
+    ctx.fillStyle = "rgba(10, 13, 25, 0.85)";
+    ctx.fillRect(pxCenter - 135, pyCenter + 18, 270, 20);
+    ctx.fillStyle = "#ffd166";
+    ctx.font = "bold 12px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(`軍団: ${state.students}人  |  所持金: ${formatYen(state.money)}`, pxCenter, pyCenter + 32);
   }
 
-  // 数値増減ポップアップ
-  popups = popups.filter(p => p.life > 0);
-  popups.forEach(p => {
-    ctx.fillStyle = p.good ? "#6ee7b7" : "#ff6b6b";
-    ctx.font = "bold 14px monospace";
-    ctx.textAlign = "center";
-    ctx.fillText(p.text, p.x, p.y);
-    p.y -= 0.7;
+  // パーティクル
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => {
+    px(ctx, p.x, p.y, p.size, p.size, p.color);
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.12;
     p.life--;
   });
 
-  requestAnimationFrame(drawCanvas);
+  // ポップアップ
+  popups = popups.filter(p => p.life > 0);
+  popups.forEach(p => {
+    ctx.fillStyle = "rgba(0,0,0,0.75)";
+    ctx.font = "bold 18px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(p.text, p.x + 2, p.y + 2);
+    ctx.fillStyle = p.good ? "#6ee7b7" : "#ff6b6b";
+    ctx.fillText(p.text, p.x, p.y);
+    p.y -= 0.9;
+    p.life--;
+  });
+
+  // フラッシュ
+  if (flashAlpha > 0.01 && flashColor) {
+    ctx.fillStyle = flashColor;
+    ctx.globalAlpha = flashAlpha;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.globalAlpha = 1.0;
+    flashAlpha *= 0.86;
+  }
+
+  ctx.restore();
+  requestAnimationFrame(drawCourseCanvas);
+}
+
+canvas.addEventListener("click", (e) => {
+  if (currentScreen !== "play" || !state || state.done) return;
+  const rect = canvas.getBoundingClientRect();
+  const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+  for (const box of tileHitboxes) {
+    if (sx >= box.x && sx <= box.x + box.w && sy >= box.y && sy <= box.y + box.h) {
+      doStep(box.action);
+      return;
+    }
+  }
+});
+
+/* ==================== 画面4: 大画面リザルト & 五角形レーダーチャート ==================== */
+function renderResultScreen() {
+  if (!state) return;
+  const badge = document.getElementById("resultBadge");
+  const title = document.getElementById("resultTitle");
+  const sub = document.getElementById("resultSub");
+  const routeNames = { balanced: "均衡", study: "研究", social: "人脈", money: "実利" };
+
+  if (state.gameover_reason) {
+    badge.className = "badge b-warn";
+    badge.textContent = "GAME OVER";
+    title.style.color = "var(--red)";
+    title.textContent = `退学・留年：${state.gameover_reason}`;
+    sub.textContent = `到達 Step ${state.step}/10 | 選択親: ${state.oyagacha_rank} | 到達ルート: ${routeNames[state.current_route] || "均衡"}`;
+  } else {
+    badge.className = "badge b-ok";
+    badge.textContent = "GRADUATED!";
+    title.style.color = "var(--green)";
+    title.textContent = "卒研発表突破！卒業おめでとう！";
+    sub.textContent = `選択親: ${state.oyagacha_rank} | 到達ルート: ${routeNames[state.current_route] || "均衡"} | 発表ボーナス: ${state.thesis_bonus >= 0 ? "+" : ""}${state.thesis_bonus}`;
+  }
+
+  document.getElementById("resultBigScore").textContent = Math.round(state.score);
+
+  const r = state.ranks || {};
+  const cells = [
+    { label: "仲間人数", val: `${state.students}人`, rank: r.students },
+    { label: "GPA (0〜4)", val: `${state.gpa.toFixed(2)} [${state.gpa_grade}]`, rank: r.gpa },
+    { label: "所持金", val: formatYen(state.money), rank: r.money },
+    { label: "総合評価", val: `${Math.round(state.score)}点`, rank: r.total },
+  ];
+  document.getElementById("rankGrid").innerHTML = cells.map(c => `
+    <div class="rank-cell">
+      <div>
+        <div style="font-size:11px; color:var(--muted);">${c.label}</div>
+        <div style="font-size:16px; font-weight:bold; margin-top:2px;">${c.val}</div>
+      </div>
+      <div class="rank-letter">${c.rank}</div>
+    </div>
+  `).join("");
+
+  document.getElementById("resultStatsSummary").innerHTML =
+    `<div><b>基礎積 (人数×GPA):</b> ${Math.round(state.students * state.gpa)}点</div>` +
+    `<div><b>道中ボーナス合計:</b> ${state.bonus_total >= 0 ? "+" : ""}${state.bonus_total}点</div>` +
+    `<div><b>卒研発表ボーナス:</b> ${state.thesis_bonus >= 0 ? "+" : ""}${state.thesis_bonus}点</div>` +
+    `<div><b>ルート内訳:</b> 研究 ${state.route_study} / 人脈 ${state.route_social} / 実利 ${state.route_money}</div>`;
+
+  drawPentagonRadar();
+}
+
+function drawPentagonRadar() {
+  const rc = document.getElementById("radarCanvas");
+  const c2 = rc.getContext("2d");
+  c2.clearRect(0, 0, rc.width, rc.height);
+
+  const cx = rc.width / 2;
+  const cy = rc.height / 2 + 8;
+  const maxR = 135;
+
+  const clamp01 = (v) => Math.max(0.06, Math.min(1.0, v));
+  const axes = [
+    { label: `人数 (${state.students}人)`, val: clamp01(state.students / 45) },
+    { label: `学力 (${state.gpa.toFixed(2)})`, val: clamp01(state.gpa / 4.0) },
+    { label: `資金 (${formatYen(state.money)})`, val: clamp01(state.money / 32000) },
+    { label: `ボーナス (${state.bonus_total >= 0 ? "+" : ""}${state.bonus_total})`, val: clamp01((state.bonus_total + 40) / 200) },
+    { label: `総合 (${Math.round(state.score)}点)`, val: clamp01(state.score / 560) },
+  ];
+
+  // 同心五角形ガイド（20%..100%）
+  for (let ring = 1; ring <= 5; ring++) {
+    const r = (maxR * ring) / 5;
+    c2.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const ang = -Math.PI / 2 + (Math.PI * 2 * i) / 5;
+      const x = cx + Math.cos(ang) * r;
+      const y = cy + Math.sin(ang) * r;
+      if (i === 0) c2.moveTo(x, y);
+      else c2.lineTo(x, y);
+    }
+    c2.closePath();
+    c2.strokeStyle = ring === 5 ? "#6474b8" : "#2b355c";
+    c2.lineWidth = ring === 5 ? 2 : 1;
+    c2.stroke();
+  }
+
+  // 軸線とラベル
+  c2.font = "bold 12px monospace";
+  c2.textAlign = "center";
+  for (let i = 0; i < 5; i++) {
+    const ang = -Math.PI / 2 + (Math.PI * 2 * i) / 5;
+    const x = cx + Math.cos(ang) * maxR;
+    const y = cy + Math.sin(ang) * maxR;
+    c2.beginPath();
+    c2.moveTo(cx, cy);
+    c2.lineTo(x, y);
+    c2.strokeStyle = "#35416e";
+    c2.stroke();
+
+    const lx = cx + Math.cos(ang) * (maxR + 26);
+    const ly = cy + Math.sin(ang) * (maxR + 22);
+    c2.fillStyle = "#e2e8f0";
+    c2.fillText(axes[i].label, lx, ly + 4);
+  }
+
+  // データ五角形
+  c2.beginPath();
+  axes.forEach((ax, i) => {
+    const ang = -Math.PI / 2 + (Math.PI * 2 * i) / 5;
+    const x = cx + Math.cos(ang) * (maxR * ax.val);
+    const y = cy + Math.sin(ang) * (maxR * ax.val);
+    if (i === 0) c2.moveTo(x, y);
+    else c2.lineTo(x, y);
+  });
+  c2.closePath();
+  c2.fillStyle = state.gameover_reason ? "rgba(255, 107, 107, 0.30)" : "rgba(92, 225, 230, 0.32)";
+  c2.fill();
+  c2.strokeStyle = state.gameover_reason ? "#ff6b6b" : "#ffd166";
+  c2.lineWidth = 3;
+  c2.stroke();
+
+  // 頂点ドット
+  axes.forEach((ax, i) => {
+    const ang = -Math.PI / 2 + (Math.PI * 2 * i) / 5;
+    const x = cx + Math.cos(ang) * (maxR * ax.val);
+    const y = cy + Math.sin(ang) * (maxR * ax.val);
+    c2.beginPath();
+    c2.arc(x, y, 5, 0, Math.PI * 2);
+    c2.fillStyle = "#ffd166";
+    c2.fill();
+  });
 }
 
 document.addEventListener("keydown", (e) => {
+  if (currentScreen !== "play") return;
   if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
   if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); doStep("left"); }
   if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); doStep("stay"); }
   if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); doStep("right"); }
 });
 
-startGame();
-drawCanvas();
+showScreen("intro");
+drawCourseCanvas();
 </script>
 </body>
 </html>
