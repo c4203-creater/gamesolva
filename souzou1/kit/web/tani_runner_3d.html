@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3Dランナー プロトタイプ | 単位＆学生軍団ランナー</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: rgba(17, 24, 46, 0.92);
+    --border: #3a4a7a;
+    --text: #f1f5ff;
+    --muted: #9aa7cc;
+    --accent: #ffd166;
+    --cyan: #5ce1e6;
+    --green: #6ee7b7;
+    --red: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .hud-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    z-index: 10;
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .pill {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 13px;
+  }
+  .pill b {
+    font-size: 15px;
+    margin-left: 4px;
+    color: var(--accent);
+  }
+  .pill.stu b { color: var(--cyan); }
+  .pill.gpa b { color: var(--green); }
+  .pill.mon b { color: var(--accent); }
+  .pill.warn b { color: var(--red); }
+  .flags {
+    display: flex;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .flag {
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--muted);
+  }
+  .flag.on {
+    color: #0b1020;
+    font-weight: bold;
+    border-color: transparent;
+  }
+  .flag.kak.on { background: var(--accent); }
+  .flag.hon.on { background: var(--green); }
+  .flag.hon.bad { background: var(--red); color: #fff; border-color: transparent; }
+  .flag.hand.on { background: var(--cyan); }
+  .seed-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .seed-box input {
+    width: 72px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: #0e1428;
+    color: var(--text);
+  }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: #1d284d;
+    color: var(--text);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: bold;
+  }
+  button:hover:not(:disabled) { background: #2b3b6e; }
+  button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  canvas#view3d {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .event-banner {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(12, 17, 34, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    pointer-events: none;
+    white-space: nowrap;
+    max-width: 92vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .legend {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: rgba(12, 17, 34, 0.82);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    margin-right: 5px;
+  }
+
+  .hud-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    z-index: 10;
+  }
+  .move-btn {
+    min-width: 148px;
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+  .move-btn.primary { border-color: var(--cyan); }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 12, 24, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    padding: 16px;
+  }
+  .overlay.hidden { display: none; }
+  .modal {
+    background: #141c38;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    max-width: 880px;
+    width: 100%;
+  }
+  .modal h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    color: var(--accent);
+  }
+  .modal p {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .parent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .parent-card {
+    text-align: left;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: #1b264b;
+  }
+  .parent-card .pname { color: var(--accent); font-size: 13px; }
+  .parent-card .pstats { font-size: 12px; color: var(--cyan); }
+  .parent-card .pdesc { font-size: 11px; color: var(--muted); font-weight: normal; line-height: 1.4; }
+  .result-box {
+    text-align: center;
+    max-width: 460px;
+  }
+  .result-score {
+    font-size: 32px;
+    font-weight: bold;
+    color: var(--accent);
+    margin: 8px 0;
+  }
+</style>
+</head>
+<body>
+  <div class="hud-top">
+    <div class="stats">
+      <div class="pill">Step<b id="stStep">0/10</b></div>
+      <div class="pill stu">人数<b id="stStu">-</b></div>
+      <div class="pill gpa">GPA<b id="stGpa">-</b></div>
+      <div class="pill mon">お金<b id="stMon">-</b></div>
+      <div class="pill">スコア<b id="stScore">0</b></div>
+      <div class="flags">
+        <span class="flag kak" id="flKak">過去問</span>
+        <span class="flag hon" id="flHon">真面目</span>
+        <span class="flag hand" id="flHand">挙手</span>
+      </div>
+    </div>
+    <div class="seed-box">
+      <label>Seed <input id="seedInput" type="number" value="0" /></label>
+      <button id="btnReset">リセット (R)</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <canvas id="view3d"></canvas>
+    <div class="event-banner" id="eventBanner">親ビルドを選択してください（先2ステップが見えています）</div>
+    <div class="legend">
+      <div><span class="dot" style="background:#ef4444;"></span>赤柱＋角帽：先生</div>
+      <div><span class="dot" style="background:#38bdf8;"></span>水色ゲート：研究/挙手</div>
+      <div><span class="dot" style="background:#f59e0b;"></span>橙ゲート：人脈/過去問</div>
+      <div><span class="dot" style="background:#34d399;"></span>緑ゲート：資金/教材</div>
+      <div><span class="dot" style="background:#cbd5e1;"></span>白霧＋???：t+3以降(視界外)</div>
+    </div>
+
+    <div class="overlay hidden" id="parentOverlay">
+      <div class="modal">
+        <h2>Step 0: 初期ビルド（親）を選択</h2>
+        <p>奥のコースに見えている Step 1・Step 2 を確認して、最初のビルドを選んでください。</p>
+        <div class="parent-grid" id="parentGrid"></div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="resultOverlay">
+      <div class="modal result-box">
+        <h2 id="resTitle">結果</h2>
+        <div class="result-score" id="resScore">0点</div>
+        <p id="resDetail"></p>
+        <button id="btnRetry">同じSeedでもう一度</button>
+        <button id="btnNextSeed">次のSeed (Seed+1)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <button class="move-btn" id="btnLeft">← 左へ (A / ←)</button>
+    <button class="move-btn primary" id="btnStay">↑ 直進 (W / ↑)</button>
+    <button class="move-btn" id="btnRight">右へ → (D / →)</button>
+  </div>
+
+<script>
+const SESSION_ID = "tani3d_" + Math.random().toString(36).slice(2, 10);
+const TOTAL_STEPS = 10;
+const LANE_SPACING = 3.2;
+const STEP_SPACING = 4.6;
+const LANE_NAMES = ["左レーン", "中央レーン", "右レーン"];
+
+let state = null;
+let camX = 0;
+let camZ = -4.0;
+let targetCamX = 0;
+let targetCamZ = -4.0;
+let playerX = 0;
+let playerZ = 0;
+let animTime = 0;
+
+const canvas = document.getElementById("view3d");
+const ctx = canvas.getContext("2d");
+
+async function apiPost(path, payload) {
+  const res = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session_id: SESSION_ID, ...payload }),
+  });
+  return res.json();
+}
+
+function tileColor(tile) {
+  if (!tile) return "#64748b";
+  if (tile.kind === "prof") return "#ef4444";
+  if (tile.kind === "pres") {
+    if (tile.tile_id === "pres_left") return "#fb923c";
+    if (tile.tile_id === "pres_center") return "#38bdf8";
+    return "#34d399";
+  }
+  if (tile.tile_id === "evt_library" || tile.tile_id === "evt_hand") return "#38bdf8";
+  if (tile.tile_id === "evt_arbeit" || tile.tile_id === "evt_textbook") return "#34d399";
+  return "#f59e0b";
+}
+
+function shortTileLabel(tile) {
+  if (!tile) return "???";
+  const map = {
+    prof_katsu: "勝○(>=30)",
+    prof_ashi: "芦○(<=15)",
+    prof_ue: "上○(15-30)",
+    prof_ari: "有○(GPA1.5)",
+    prof_i: "伊○○(態度)",
+    prof_hosano: "H○san○(挙手)",
+    prof_tsune: "常○(巡回)",
+    prof_ku: "久○(過去問)",
+    prof_saga: "嵯○(裏目)",
+    prof_moro: "諸○(安全+)",
+    prof_ki: "木○(救済+)",
+    evt_library: "図書館(GPA+)",
+    evt_senpai: "先輩(過去問)",
+    evt_nomikai: "飲み会(人+12)",
+    evt_arbeit: "バイト(+8千)",
+    evt_textbook: "教材(-6千)",
+    evt_hand: "挙手(フラグ)",
+    evt_daihen: "代返(人+4)",
+    pres_left: "共同発表(人>=25)",
+    pres_center: "理論発表(GPA1.5)",
+    pres_right: "実装発表(1.2万)",
+  };
+  return map[tile.tile_id] || tile.name;
+}
+
+function updateUI() {
+  if (!state) return;
+  document.getElementById("stStep").textContent = `${state.step}/${TOTAL_STEPS}`;
+  document.getElementById("stStu").textContent = state.parent_chosen ? `${state.students}人` : "-";
+  document.getElementById("stGpa").textContent = state.parent_chosen ? state.gpa.toFixed(2) : "-";
+  document.getElementById("stMon").textContent = state.parent_chosen ? `${state.money.toLocaleString()}円` : "-";
+  document.getElementById("stScore").textContent = Math.round(state.score);
+
+  const flKak = document.getElementById("flKak");
+  const flHon = document.getElementById("flHon");
+  const flHand = document.getElementById("flHand");
+  flKak.classList.toggle("on", !!state.has_kakomon);
+  flHon.classList.remove("on", "bad");
+  if (state.parent_chosen) {
+    if (state.is_honest) { flHon.textContent = "真面目"; flHon.classList.add("on"); }
+    else { flHon.textContent = "不良"; flHon.classList.add("bad"); }
+  } else {
+    flHon.textContent = "態度";
+  }
+  flHand.classList.toggle("on", !!state.raised_hand);
+
+  const banner = document.getElementById("eventBanner");
+  if (!state.parent_chosen) {
+    banner.textContent = "Step 0: 初期ビルド（親）を選択するとスタートします（先2ステップは視界公開）";
+  } else if (state.last_event) {
+    const ev = state.last_event;
+    banner.textContent = `Step ${ev.step} [${ev.name}] ${ev.note}`;
+  }
+
+  const legal = state.legal_actions || [];
+  const nextRow = (state.visible_details && state.visible_details[0]) || [];
+  const lane = state.lane;
+  const setMoveBtn = (id, act, arrow, targetLane) => {
+    const btn = document.getElementById(id);
+    const ok = state.parent_chosen && !state.done && legal.includes(act);
+    btn.disabled = !ok;
+    const tile = nextRow[targetLane];
+    if (state.parent_chosen && !state.done && tile) {
+      const blocked = tile.cost_money > 0 && state.money < tile.cost_money;
+      btn.textContent = `${arrow} ${shortTileLabel(tile)}${blocked ? " [資金不足]" : ""}`;
+    } else {
+      btn.textContent = arrow;
+    }
+  };
+  setMoveBtn("btnLeft", "left", "← 左 (A)", lane - 1);
+  setMoveBtn("btnStay", "stay", "↑ 直進 (W)", lane);
+  setMoveBtn("btnRight", "right", "右 (D) →", lane + 1);
+
+  const parentOverlay = document.getElementById("parentOverlay");
+  if (!state.parent_chosen && !state.done) {
+    parentOverlay.classList.remove("hidden");
+    const grid = document.getElementById("parentGrid");
+    grid.innerHTML = (state.parent_options || []).map(p => `
+      <button class="parent-card" onclick="chooseParent('${p.parent_id}')">
+        <div class="pname">${p.label}</div>
+        <div class="pstats">人数${p.students} / GPA${p.gpa.toFixed(2)} / ${p.money.toLocaleString()}円</div>
+        <div class="pdesc">${p.summary}</div>
+      </button>
+    `).join("");
+  } else {
+    parentOverlay.classList.add("hidden");
+  }
+
+  const resOverlay = document.getElementById("resultOverlay");
+  if (state.done) {
+    resOverlay.classList.remove("hidden");
+    document.getElementById("resScore").textContent = `${Math.round(state.score)}点`;
+    if (state.gameover_reason) {
+      document.getElementById("resTitle").textContent = "GAME OVER";
+      document.getElementById("resDetail").textContent = `理由: ${state.gameover_reason} (Step ${state.step})`;
+    } else {
+      const r = state.ranks || {};
+      document.getElementById("resTitle").textContent = "卒研発表 クリア！";
+      document.getElementById("resDetail").textContent =
+        `人数:${state.students}(${r.students}) / GPA:${state.gpa.toFixed(2)}(${r.gpa}) / 資金:${state.money.toLocaleString()}円(${r.money}) | 総合:${r.total}`;
+    }
+  } else {
+    resOverlay.classList.add("hidden");
+  }
+
+  targetCamX = (state.lane - 1) * LANE_SPACING * 0.55;
+  targetCamZ = state.step * STEP_SPACING - 5.2;
+}
+
+async function resetGame(seed) {
+  state = await apiPost("/api/reset", { seed });
+  playerX = (state.lane - 1) * LANE_SPACING;
+  playerZ = state.step * STEP_SPACING;
+  camX = targetCamX = (state.lane - 1) * LANE_SPACING * 0.55;
+  camZ = targetCamZ = state.step * STEP_SPACING - 5.2;
+  updateUI();
+}
+
+async function chooseParent(parentId) {
+  state = await apiPost("/api/step", { action: parentId });
+  updateUI();
+}
+
+async function moveStep(action) {
+  if (!state || state.done || !state.parent_chosen) return;
+  if (!(state.legal_actions || []).includes(action)) return;
+  state = await apiPost("/api/step", { action });
+  updateUI();
+}
+
+/* ==================== 軽量3Dパース投影レンダラー ==================== */
+function resizeCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+}
+window.addEventListener("resize", resizeCanvas);
+
+function project(wx, wy, wz, cw, ch) {
+  const camY = 4.6;
+  const pitch = 0.31; // 下向き俯瞰角
+  const dx = wx - camX;
+  const dy = wy - camY;
+  const dz = wz - camZ;
+
+  const cosP = Math.cos(pitch);
+  const sinP = Math.sin(pitch);
+  const ry = dy * cosP + dz * sinP;
+  const rz = -dy * sinP + dz * cosP;
+
+  if (rz <= 0.35) return null;
+  const focal = Math.min(cw, ch) * 0.92;
+  return {
+    x: cw * 0.5 + (dx / rz) * focal,
+    y: ch * 0.52 - (ry / rz) * focal,
+    z: rz,
+    scale: focal / rz,
+  };
+}
+
+function drawQuad3D(pts, fill, stroke, cw, ch) {
+  const proj = pts.map(p => project(p[0], p[1], p[2], cw, ch));
+  if (proj.some(p => p === null)) return;
+  ctx.beginPath();
+  ctx.moveTo(proj[0].x, proj[0].y);
+  for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i].x, proj[i].y);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.2; ctx.stroke(); }
+}
+
+function drawBox3D(cx, baseY, cz, w, h, d, colors, cw, ch) {
+  const hw = w * 0.5, hd = d * 0.5;
+  const y0 = baseY, y1 = baseY + h;
+  const x0 = cx - hw, x1 = cx + hw;
+  const z0 = cz - hd, z1 = cz + hd;
+  // 左または右側面（カメラ位置から見える側のみ）
+  if (cx > camX + 0.05) {
+    drawQuad3D([[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1]], colors.side, colors.stroke, cw, ch);
+  } else if (cx < camX - 0.05) {
+    drawQuad3D([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], colors.side, colors.stroke, cw, ch);
+  }
+  // 天面
+  drawQuad3D([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], colors.top, colors.stroke, cw, ch);
+  // 手前面
+  drawQuad3D([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]], colors.front, colors.stroke, cw, ch);
+}
+
+function drawLabel3D(wx, wy, wz, text, bgColor, textColor, cw, ch) {
+  const p = project(wx, wy, wz, cw, ch);
+  if (!p) return;
+  const fontSize = Math.max(10, Math.min(16, Math.round(p.scale * 0.25)));
+  ctx.font = `bold ${fontSize}px sans-serif`;
+  const tw = ctx.measureText(text).width;
+  const padX = 7;
+  const boxW = tw + padX * 2;
+  const boxH = fontSize + 8;
+  ctx.fillStyle = bgColor;
+  ctx.beginPath();
+  ctx.roundRect(p.x - boxW * 0.5, p.y - boxH * 0.5, boxW, boxH, 5);
+  ctx.fill();
+  ctx.fillStyle = textColor;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, p.x, p.y + 0.5);
+}
+
+function drawCrowd(cw, ch) {
+  if (!state) return;
+  const count = state.parent_chosen ? Math.max(1, state.students) : 5;
+  const displayCount = Math.min(42, count);
+  const honest = !state.parent_chosen || state.is_honest;
+  const bodyCol = honest ? "#38bdf8" : "#fb923c";
+  const sideCol = honest ? "#0284c7" : "#c2410c";
+  const topCol = honest ? "#7dd3fc" : "#fdba74";
+
+  // 後ろ（z大きめ＝奥）から手前に描いて重なりを自然にする
+  const figures = [];
+  for (let i = 0; i < displayCount; i++) {
+    if (i === 0) {
+      figures.push({ x: playerX, z: playerZ + 0.25, isLeader: true, idx: 0 });
+    } else {
+      const ring = Math.floor((i - 1) / 5);
+      const col = ((i - 1) % 5) - 2;
+      const ox = col * 0.38 + ((ring % 2) * 0.16 - 0.08);
+      const oz = -0.35 - ring * 0.36;
+      figures.push({ x: playerX + ox, z: playerZ + oz, isLeader: false, idx: i });
+    }
+  }
+  figures.sort((a, b) => b.z - a.z);
+
+  for (const f of figures) {
+    const bob = Math.abs(Math.sin(animTime * 6 + f.idx * 0.7)) * 0.08;
+    const scale = f.isLeader ? 1.18 : 0.85;
+    // 胴体ブロック
+    drawBox3D(
+      f.x, bob, f.z,
+      0.28 * scale, 0.55 * scale, 0.22 * scale,
+      { front: f.isLeader ? "#fde047" : bodyCol, side: sideCol, top: topCol, stroke: "rgba(0,0,0,0.4)" },
+      cw, ch
+    );
+    // 頭ブロック
+    drawBox3D(
+      f.x, bob + 0.57 * scale, f.z,
+      0.22 * scale, 0.22 * scale, 0.22 * scale,
+      { front: "#fde68a", side: "#f59e0b", top: "#fef3c7", stroke: "rgba(0,0,0,0.4)" },
+      cw, ch
+    );
+    // リーダーの挙手表現
+    if (f.isLeader && state.raised_hand) {
+      drawBox3D(
+        f.x + 0.22, bob + 0.55, f.z,
+        0.09, 0.45, 0.09,
+        { front: "#5ce1e6", side: "#0891b2", top: "#a5f3fc", stroke: "rgba(0,0,0,0.4)" },
+        cw, ch
+      );
+    }
+  }
+
+  const label = state.parent_chosen ? `軍団: ${state.students}人` : "準備中";
+  drawLabel3D(playerX, 1.55, playerZ, label, "rgba(11,16,32,0.85)", "#5ce1e6", cw, ch);
+}
+
+function drawTileObject(laneIdx, stepNum, tile, isNextReachable, isFogged, cw, ch) {
+  const x = (laneIdx - 1) * LANE_SPACING;
+  const z = stepNum * STEP_SPACING;
+
+  if (isFogged) {
+    // 視界外（t+3以降）：半透明シルエットのみ
+    drawBox3D(
+      x, 0, z, 1.35, 1.4, 0.5,
+      {
+        front: "rgba(148, 163, 184, 0.25)",
+        side: "rgba(100, 116, 139, 0.2)",
+        top: "rgba(203, 213, 225, 0.3)",
+        stroke: "rgba(255,255,255,0.12)",
+      },
+      cw, ch
+    );
+    if (stepNum <= state.step + 4) {
+      drawLabel3D(x, 1.8, z, "???", "rgba(30,41,59,0.55)", "rgba(226,232,240,0.7)", cw, ch);
+    }
+    return;
+  }
+
+  const col = tileColor(tile);
+  const blocked = tile && tile.cost_money > 0 && state.money < tile.cost_money;
+
+  if (tile.kind === "prof") {
+    // 先生：太い柱＋角帽（先生らしい識別形）
+    const main = blocked ? "#64748b" : "#ef4444";
+    drawBox3D(
+      x, 0, z, 0.85, 1.55, 0.6,
+      { front: main, side: "#991b1b", top: "#fca5a5", stroke: "rgba(0,0,0,0.5)" },
+      cw, ch
+    );
+    drawBox3D(
+      x, 1.58, z, 1.25, 0.16, 0.85,
+      { front: "#1e293b", side: "#0f172a", top: "#334155", stroke: "#f87171" },
+      cw, ch
+    );
+  } else {
+    // イベント / 卒研発表：2本の柱＋上部バーのゲート
+    const h = tile.kind === "pres" ? 2.4 : 1.75;
+    const fill = blocked ? "rgba(100,116,139,0.55)" : col;
+    drawBox3D(x - 0.72, 0, z, 0.24, h, 0.35, { front: fill, side: "#1e293b", top: fill, stroke: "rgba(0,0,0,0.45)" }, cw, ch);
+    drawBox3D(x + 0.72, 0, z, 0.24, h, 0.35, { front: fill, side: "#1e293b", top: fill, stroke: "rgba(0,0,0,0.45)" }, cw, ch);
+    drawBox3D(x, h, z, 1.72, 0.28, 0.42, { front: fill, side: "#0f172a", top: "#ffffff", stroke: "rgba(0,0,0,0.45)" }, cw, ch);
+  }
+
+  const badgeBg = isNextReachable ? "rgba(15, 23, 42, 0.94)" : "rgba(15, 23, 42, 0.72)";
+  const textCol = blocked ? "#94a3b8" : (isNextReachable ? "#ffd166" : "#f1f5ff");
+  const label = shortTileLabel(tile) + (blocked ? " [不可]" : "");
+  drawLabel3D(x, tile.kind === "pres" ? 2.95 : 2.25, z, label, badgeBg, textCol, cw, ch);
+}
+
+function drawFogCurtain(fogStepZ, cw, ch) {
+  // t+2 と t+3 の境界に半透明の霧カーテンを複数枚重ねて視界制限を表現
+  const layers = [
+    { z: fogStepZ, alpha: 0.32 },
+    { z: fogStepZ + 2.4, alpha: 0.42 },
+    { z: fogStepZ + 5.2, alpha: 0.50 },
+  ];
+  for (const ly of layers) {
+    drawQuad3D(
+      [[-6.4, 0, ly.z], [6.4, 0, ly.z], [6.4, 5.0, ly.z], [-6.4, 5.0, ly.z]],
+      `rgba(203, 213, 225, ${ly.alpha})`,
+      null,
+      cw, ch
+    );
+  }
+  drawLabel3D(0, 2.7, fogStepZ + 0.4, "ここから先（t+3以降）は視界外の霧", "rgba(15,23,42,0.75)", "#e2e8f0", cw, ch);
+}
+
+function renderScene(dt) {
+  animTime += dt;
+  const cw = canvas.width;
+  const ch = canvas.height;
+  ctx.clearRect(0, 0, cw, ch);
+
+  // 背景グラデーション（空〜地面）
+  const sky = ctx.createLinearGradient(0, 0, 0, ch);
+  sky.addColorStop(0, "#0b132b");
+  sky.addColorStop(0.45, "#1c2541");
+  sky.addColorStop(1, "#0b1020");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, cw, ch);
+
+  if (!state) return;
+
+  // カメラとプレイヤー位置を滑らかに追従
+  const targetPX = (state.lane - 1) * LANE_SPACING;
+  const targetPZ = state.step * STEP_SPACING;
+  const k = Math.min(1, dt * 10);
+  playerX += (targetPX - playerX) * k;
+  playerZ += (targetPZ - playerZ) * k;
+  camX += (targetCamX - camX) * k;
+  camZ += (targetCamZ - camZ) * k;
+
+  // 1. コース床（Step 0〜10 の3レーン）を奥から手前に描画
+  const maxTrackZ = TOTAL_STEPS * STEP_SPACING + 2.5;
+  const minTrackZ = Math.max(-2.0, state.step * STEP_SPACING - 3.0);
+  for (let s = TOTAL_STEPS; s >= Math.max(0, state.step - 1); s--) {
+    const z0 = s * STEP_SPACING - STEP_SPACING * 0.48;
+    const z1 = s * STEP_SPACING + STEP_SPACING * 0.48;
+    const isGoal = s === TOTAL_STEPS;
+    const isFogged = s >= state.step + 3;
+    for (let l = 0; l < 3; l++) {
+      const x0 = (l - 1) * LANE_SPACING - LANE_SPACING * 0.46;
+      const x1 = (l - 1) * LANE_SPACING + LANE_SPACING * 0.46;
+      let col = (s % 2 === 0) ? "#1e293b" : "#26334d";
+      if (isGoal) col = l === 0 ? "#7c2d12" : (l === 1 ? "#0c4a6e" : "#064e3b");
+      if (isFogged) col = "rgba(51, 65, 85, 0.42)";
+      else if (state.parent_chosen && s === state.step + 1 && Math.abs(l - state.lane) <= 1) {
+        col = "#31446b"; // 次の移動候補レーンを強調
+      }
+      drawQuad3D([[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], col, "rgba(148,163,184,0.22)", cw, ch);
+    }
+    if (!isFogged && s >= 1) {
+      drawLabel3D(-1.7 * LANE_SPACING, 0.25, s * STEP_SPACING, isGoal ? "GOAL 10" : `Step ${s}`, "rgba(15,23,42,0.7)", "#94a3b8", cw, ch);
+    }
+  }
+
+  // 2. 奥のステップから順番にオブジェクトを描画（ペインターズアルゴリズム）
+  const details = state.visible_details || [];
+  for (let s = TOTAL_STEPS; s >= state.step + 1; s--) {
+    const offset = s - (state.step + 1);
+    const isFogged = offset >= 2; // t+1 (offset=0), t+2 (offset=1) までがはっきり見え、t+3以降は霧
+
+    if (s === state.step + 3) {
+      drawFogCurtain((state.step + 2.5) * STEP_SPACING, cw, ch);
+    }
+
+    if (!isFogged && offset < details.length) {
+      const row = details[offset];
+      for (let l = 0; l < 3; l++) {
+        const reachable = state.parent_chosen && offset === 0 && Math.abs(l - state.lane) <= 1;
+        drawTileObject(l, s, row[l], reachable, false, cw, ch);
+      }
+    } else if (isFogged) {
+      for (let l = 0; l < 3; l++) {
+        drawTileObject(l, s, null, false, true, cw, ch);
+      }
+    }
+  }
+
+  // 3. 現在の学生群衆プリミティブを描画
+  drawCrowd(cw, ch);
+}
+
+let lastTime = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  renderScene(dt);
+  requestAnimationFrame(loop);
+}
+
+document.getElementById("btnLeft").addEventListener("click", () => moveStep("left"));
+document.getElementById("btnStay").addEventListener("click", () => moveStep("stay"));
+document.getElementById("btnRight").addEventListener("click", () => moveStep("right"));
+document.getElementById("btnReset").addEventListener("click", () => {
+  resetGame(Number(document.getElementById("seedInput").value) || 0);
+});
+document.getElementById("btnRetry").addEventListener("click", () => {
+  resetGame(Number(document.getElementById("seedInput").value) || 0);
+});
+document.getElementById("btnNextSeed").addEventListener("click", () => {
+  const next = (Number(document.getElementById("seedInput").value) || 0) + 1;
+  document.getElementById("seedInput").value = String(next);
+  resetGame(next);
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.target && e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); moveStep("left"); }
+  else if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); moveStep("stay"); }
+  else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); moveStep("right"); }
+  else if (e.key === "r" || e.key === "R") {
+    e.preventDefault();
+    resetGame(Number(document.getElementById("seedInput").value) || 0);
+  }
+});
+
+resizeCanvas();
+resetGame(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>黒髪キャンパスランナー | 爆増！単位＆学生軍団ランナー</title>
+<style>
+  :root {
+    --bg: #1b2236;
+    --win-bg: #fffdf5;
+    --win-dark: #28334e;
+    --win-border: #303b59;
+    --gold: #f59e0b;
+    --sky: #38bdf8;
+    --brick: #b84a39;
+    --leaf: #2e8b57;
+    --ink: #1e2436;
+    --muted: #5b6782;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 8px 12px;
+    background: radial-gradient(circle at top, #2d3c5e 0%, #161d2e 80%);
+    color: var(--ink);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    gap: 8px;
+  }
+  .frame {
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* レトロゲーム風ドット枠ウィンドウ */
+  .retro-win {
+    background: var(--win-bg);
+    border: 3px solid var(--win-border);
+    box-shadow:
+      inset 0 0 0 2px #f4ebd0,
+      0 4px 0 rgba(16, 21, 36, 0.55);
+    border-radius: 6px;
+  }
+  .retro-win-dark {
+    background: #232c45;
+    color: #fffdf5;
+    border: 3px solid #f7e6b7;
+    box-shadow:
+      inset 0 0 0 2px #475782,
+      0 4px 0 rgba(10, 14, 24, 0.7);
+    border-radius: 6px;
+  }
+
+  .hud-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  .title-tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    font-size: 14px;
+    color: #9e3324;
+  }
+  .campus-chip {
+    background: #b84a39;
+    color: #fff7ed;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 2px solid #7f291c;
+  }
+
+  .stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .stat-box {
+    background: #f5eedc;
+    border: 2px solid #7f8aa6;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 12px;
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .stat-box b {
+    font-size: 14px;
+    color: #1e2436;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-box.stu b { color: #0284c7; }
+  .stat-box.gpa b { color: #15803d; }
+  .stat-box.mon b { color: #b45309; }
+  .stat-box.scr b { color: #b91c1c; }
+
+  .flag-pill {
+    font-size: 11px;
+    font-weight: bold;
+    padding: 3px 7px;
+    border-radius: 4px;
+    border: 2px solid #94a3b8;
+    background: #e2e8f0;
+    color: #64748b;
+  }
+  .flag-pill.kak-on { background: #fef08a; border-color: #ca8a04; color: #713f12; }
+  .flag-pill.hon-ok { background: #bbf7d0; border-color: #16a34a; color: #14532d; }
+  .flag-pill.hon-bad { background: #fecaca; border-color: #dc2626; color: #7f1d1d; }
+  .flag-pill.hand-on { background: #bae6fd; border-color: #0284c7; color: #0c4a6e; }
+
+  .seed-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .seed-ctrl input {
+    width: 62px;
+    padding: 3px 6px;
+    border: 2px solid var(--win-border);
+    border-radius: 4px;
+    background: #fff;
+    font-weight: bold;
+    font-family: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: bold;
+    border: 2px solid var(--win-border);
+    border-radius: 5px;
+    background: #fde68a;
+    color: #1e2436;
+    padding: 5px 10px;
+    box-shadow: 0 2px 0 #7c5c12;
+    transition: transform 0.05s;
+  }
+  button:hover:not(:disabled) { background: #fcd34d; }
+  button:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+  .stage-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #87ceeb;
+  }
+  canvas#campusCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: pointer;
+  }
+  canvas#textOverlayCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* 画面内オーバーレイ（親選択・終了リザルト） */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 26, 46, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 15;
+  }
+  .overlay.hidden { display: none; }
+
+  .parent-modal {
+    width: 100%;
+    max-width: 960px;
+    padding: 14px 16px;
+  }
+  .parent-modal h2 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    color: #ffe066;
+  }
+  .parent-modal p {
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: #dbeafe;
+  }
+  .parent-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px;
+  }
+  .p-card {
+    background: #fffdf5;
+    color: #1e2436;
+    border: 3px solid #f59e0b;
+    border-radius: 6px;
+    padding: 8px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 3px 0 #92400e;
+  }
+  .p-card:hover { background: #fef9c3; }
+  .p-card-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .p-card canvas {
+    width: 36px;
+    height: 36px;
+    image-rendering: pixelated;
+    background: #e0f2fe;
+    border: 2px solid #94a3b8;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .p-name { font-size: 12px; font-weight: bold; color: #9e3324; }
+  .p-nums { font-size: 11px; font-weight: bold; color: #0369a1; }
+  .p-desc { font-size: 10px; color: #475569; font-weight: normal; line-height: 1.35; }
+
+  .result-modal {
+    width: 100%;
+    max-width: 540px;
+    padding: 16px 20px;
+    text-align: center;
+  }
+  .result-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #ffe066;
+    margin-bottom: 4px;
+  }
+  .result-score {
+    font-size: 34px;
+    font-weight: bold;
+    color: #6ee7b7;
+    margin: 4px 0 8px;
+  }
+  .rank-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+  .rank-cell {
+    background: #171e32;
+    border: 2px solid #64748b;
+    border-radius: 6px;
+    padding: 8px 4px;
+  }
+  .rank-lbl { font-size: 11px; color: #cbd5e1; }
+  .rank-val { font-size: 20px; font-weight: bold; color: #fde047; margin-top: 2px; }
+  .rank-sub { font-size: 11px; color: #93c5fd; margin-top: 2px; }
+
+  .hud-bottom {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 8px 12px;
+    align-items: center;
+  }
+  .msg-log {
+    background: #1d263e;
+    color: #fffdf5;
+    border: 2px solid #5c6c94;
+    border-radius: 5px;
+    padding: 7px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    min-height: 44px;
+  }
+  .msg-log .sub { color: #fde047; font-weight: bold; }
+  .move-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .move-btn {
+    min-width: 146px;
+    padding: 7px 10px;
+    font-size: 12px;
+    background: #fffdf5;
+    border: 3px solid #303b59;
+    box-shadow: 0 3px 0 #303b59;
+  }
+  .move-btn.center { background: #e0f2fe; }
+  .move-btn small {
+    display: block;
+    font-size: 10px;
+    color: #475569;
+    margin-top: 2px;
+  }
+
+  @media (max-width: 820px) {
+    .hud-bottom { grid-template-columns: 1fr; }
+    .move-btns { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+  <!-- 上部レトロステータスバー -->
+  <div class="retro-win hud-top">
+    <div class="title-tag">
+      <span class="campus-chip">熊本大・黒髪風</span>
+      <span>単位＆学生軍団ランナー</span>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box">Step<b id="stStep">0/10</b></div>
+      <div class="stat-box stu">仲間<b id="stStu">-</b></div>
+      <div class="stat-box gpa">GPA<b id="stGpa">-</b></div>
+      <div class="stat-box mon">お金<b id="stMon">-</b></div>
+      <div class="stat-box scr">SCORE<b id="stScore">0</b></div>
+      <span class="flag-pill" id="flKak">過去問:無</span>
+      <span class="flag-pill" id="flHon">態度:-</span>
+      <span class="flag-pill" id="flHand">挙手:無</span>
+    </div>
+    <div class="seed-ctrl">
+      <span>Seed</span>
+      <input id="seedInput" type="number" value="0" />
+      <button id="btnReset">やり直す(R)</button>
+    </div>
+  </div>
+
+  <!-- メインドット絵ステージ (背景480x270ドット絵 + 文字はHiDPI高精細オーバーレイ) -->
+  <div class="retro-win stage-box" id="stageBox">
+    <canvas id="campusCanvas" width="480" height="270"></canvas>
+    <canvas id="textOverlayCanvas"></canvas>
+
+    <!-- Step 0: 親選択ウィンドウ -->
+    <div class="overlay hidden" id="parentOverlay">
+      <div class="retro-win-dark parent-modal">
+        <h2>赤レンガ校舎の前でスタート準備！ 初期ビルドを選ぼう</h2>
+        <p>前方の並木道に見えている Step 1・Step 2 を確認して、どのタイプで黒髪キャンパスを駆け抜けるか決めてください。</p>
+        <div class="parent-cards" id="parentCards"></div>
+      </div>
+    </div>
+
+    <!-- 終了時: 4軸ランク結果ウィンドウ -->
+    <div class="overlay hidden" id="resultOverlay">
+      <div class="retro-win-dark result-modal">
+        <div class="result-title" id="resTitle">卒研発表 クリア！</div>
+        <div class="result-score" id="resScore">0 点</div>
+        <div id="resReason" style="font-size:12px;color:#fecaca;margin-bottom:8px;"></div>
+        <div class="rank-grid" id="rankGrid"></div>
+        <div style="display:flex;justify-content:center;gap:10px;">
+          <button id="btnRetry">同じSeedでもう一度</button>
+          <button id="btnNextSeed">次のSeedへ (Seed+1)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 下部メッセージ窓＆移動ボタン -->
+  <div class="retro-win hud-bottom">
+    <div class="msg-log" id="msgLog">
+      黒髪キャンパスへようこそ！ 初期ビルドを選択してください。
+    </div>
+    <div class="move-btns">
+      <button class="move-btn" id="btnLeft">← 左レーン (A)<small id="subLeft">-</small></button>
+      <button class="move-btn center" id="btnStay">↑ まっすぐ (W)<small id="subStay">-</small></button>
+      <button class="move-btn" id="btnRight">右レーン → (D)<small id="subRight">-</small></button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SESSION_ID = "campus_" + Math.random().toString(36).slice(2, 10);
+const W = 480;
+const H = 270;
+const HORIZON_Y = 74;
+const BOTTOM_Y = 266;
+
+const canvas = document.getElementById("campusCanvas");
+const ctx = canvas.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+
+const textCanvas = document.getElementById("textOverlayCanvas");
+const tctx = textCanvas.getContext("2d");
+const stageBox = document.getElementById("stageBox");
+const TEXT_FONT = '"Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif';
+
+let overlayCssW = 960;
+let overlayCssH = 540;
+let overlayDpr = 1;
+
+function syncTextCanvasSize() {
+  const rect = stageBox.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
+  overlayDpr = Math.max(1, window.devicePixelRatio || 1);
+  overlayCssW = rect.width;
+  overlayCssH = rect.height;
+  const targetW = Math.round(rect.width * overlayDpr);
+  const targetH = Math.round(rect.height * overlayDpr);
+  if (textCanvas.width !== targetW || textCanvas.height !== targetH) {
+    textCanvas.width = targetW;
+    textCanvas.height = targetH;
+  }
+}
+window.addEventListener("resize", syncTextCanvasSize);
+if (typeof ResizeObserver !== "undefined") {
+  new ResizeObserver(syncTextCanvasSize).observe(stageBox);
+}
+
+function tx(vx) { return (vx / W) * overlayCssW; }
+function ty(vy) { return (vy / H) * overlayCssH; }
+function uiScale() { return Math.min(overlayCssW / W, overlayCssH / H); }
+
+function drawCrispText(vx, vy, text, fontPx, color, align = "center", baseline = "alphabetic", outlineColor = null) {
+  const s = uiScale();
+  const pxSize = Math.max(10, fontPx * s);
+  tctx.font = `bold ${pxSize.toFixed(1)}px ${TEXT_FONT}`;
+  tctx.textAlign = align;
+  tctx.textBaseline = baseline;
+  const x = tx(vx);
+  const y = ty(vy);
+  if (outlineColor) {
+    tctx.lineWidth = Math.max(2, pxSize * 0.22);
+    tctx.lineJoin = "round";
+    tctx.strokeStyle = outlineColor;
+    tctx.strokeText(text, x, y);
+  }
+  tctx.fillStyle = color;
+  tctx.fillText(text, x, y);
+}
+
+function drawCrispPill(vx, vy, text, fontPx, bgCol, textCol, borderCol = null, align = "center") {
+  const s = uiScale();
+  const pxSize = Math.max(10, fontPx * s);
+  tctx.font = `bold ${pxSize.toFixed(1)}px ${TEXT_FONT}`;
+  const tw = tctx.measureText(text).width;
+  const padX = 7 * (s / 2.2);
+  const boxW = tw + padX * 2;
+  const boxH = pxSize + 7 * (s / 2.2);
+  const cx = tx(vx);
+  const cy = ty(vy);
+  const bx = align === "left" ? cx : (align === "right" ? cx - boxW : cx - boxW * 0.5);
+  const by = cy - boxH * 0.5;
+  tctx.beginPath();
+  tctx.roundRect(bx, by, boxW, boxH, Math.max(4, 3 * s));
+  tctx.fillStyle = bgCol;
+  tctx.fill();
+  if (borderCol) {
+    tctx.lineWidth = Math.max(1.5, 0.9 * s);
+    tctx.strokeStyle = borderCol;
+    tctx.stroke();
+  }
+  tctx.fillStyle = textCol;
+  tctx.textAlign = "center";
+  tctx.textBaseline = "middle";
+  tctx.fillText(text, bx + boxW * 0.5, cy + 0.5);
+}
+
+function drawCrispSpeechBubble(vx, vy, text, textCol = "#0284c7") {
+  const s = uiScale();
+  const pxSize = Math.max(11, 7.6 * s);
+  tctx.font = `bold ${pxSize.toFixed(1)}px ${TEXT_FONT}`;
+  const tw = tctx.measureText(text).width;
+  const boxW = tw + 12 * (s / 2.0);
+  const boxH = pxSize + 7 * (s / 2.0);
+  const cx = tx(vx);
+  const cy = ty(vy);
+  const bx = cx - boxW * 0.5;
+  const by = cy - boxH;
+  const r = Math.max(4, 2.5 * s);
+
+  tctx.beginPath();
+  tctx.roundRect(bx, by, boxW, boxH, r);
+  tctx.fillStyle = "#fffdf5";
+  tctx.fill();
+  tctx.lineWidth = Math.max(1.8, 1.0 * s);
+  tctx.strokeStyle = "#1e2436";
+  tctx.stroke();
+
+  // 小さな吹き出し尻尾
+  tctx.beginPath();
+  tctx.moveTo(cx - 3 * s, by + boxH - 1);
+  tctx.lineTo(cx, by + boxH + 3.2 * s);
+  tctx.lineTo(cx + 3 * s, by + boxH - 1);
+  tctx.closePath();
+  tctx.fillStyle = "#fffdf5";
+  tctx.fill();
+  tctx.strokeStyle = "#1e2436";
+  tctx.stroke();
+
+  tctx.fillStyle = textCol;
+  tctx.textAlign = "center";
+  tctx.textBaseline = "middle";
+  tctx.fillText(text, cx, by + boxH * 0.5 + 0.5);
+}
+
+let state = null;
+let tick = 0;
+let visualLane = 1;
+let targetLane = 1;
+let hopTimer = 0;
+let stepScroll = 0;
+let tileHitboxes = [];
+
+/* ==================== 通信 ==================== */
+async function apiPost(path, payload) {
+  const res = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session_id: SESSION_ID, ...payload }),
+  });
+  return res.json();
+}
+
+/* ==================== ピクセル描画ヘルパー ==================== */
+function px(c, x, y, w, h, col) {
+  c.fillStyle = col;
+  c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
+
+function drawSpriteMatrix(c, x, y, scale, rows, pal) {
+  for (let r = 0; r < rows.length; r++) {
+    const line = rows[r];
+    for (let col = 0; col < line.length; col++) {
+      const ch = line[col];
+      if (ch !== "." && pal[ch]) {
+        c.fillStyle = pal[ch];
+        c.fillRect(Math.round(x + col * scale), Math.round(y + r * scale), scale, scale);
+      }
+    }
+  }
+}
+
+/* ==================== 2頭身かわいいドットキャラ定義 ==================== */
+// 12x14 2頭身学生スプライト
+const HERO_SPRITE = [
+  "....hhhh....",
+  "...hhhhhh...",
+  "..hhhhhhhh..",
+  "..hhsssshh..",
+  "..hsessesh..",
+  "..hspppsph..",
+  "...ssssss...",
+  "..bbbbbbbb..",
+  ".bbbatabb...",
+  ".ssbbbbbbss.",
+  "...bbbbbb...",
+  "...pp..pp...",
+  "..pp....pp..",
+  "..kk....kk..",
+];
+
+const HERO_SPRITE_HAND = [
+  "..........ss",
+  "....hhhh..ss",
+  "...hhhhhh.ss",
+  "..hhhhhhhhss",
+  "..hhsssshhbb",
+  "..hsesseshbb",
+  "..hspppsphb.",
+  "...ssssssb..",
+  "..bbbbbbbb..",
+  ".bbbatabb...",
+  ".ssbbbbbb...",
+  "...bbbbbb...",
+  "...pp..pp...",
+  "..pp....pp..",
+];
+
+// 10x12 仲間ミニ学生スプライト
+const MINI_SPRITE = [
+  "...hhhh...",
+  "..hhhhhh..",
+  "..hssssh..",
+  "..hseseh..",
+  "...ssss...",
+  "..bbbbbb..",
+  ".sbbbbbbbs",
+  "...bbbb...",
+  "..pp..pp..",
+  "..kk..kk..",
+];
+
+// 14x16 先生ドットスプライト
+const PROF_SPRITE = [
+  "...mmmmmmmm...",
+  "..mmmmmmmmmm..",
+  "...hhhhhhhh...",
+  "..hhsssssshh..",
+  "..hsggssggsh..",
+  "..hssssssss...",
+  "...ssmmmmss...",
+  "..rrrrrrrrrr..",
+  ".rrrrrrrrrrrr.",
+  ".ssrrtttrrrss.",
+  "...rrrrrrrr...",
+  "...rrrrrrrr...",
+  "...pp....pp...",
+  "..kk......kk..",
+];
+
+// 14x14 イベントアイコン各種
+const ICON_BOOK = [
+  "..............",
+  ".bbbbbbbbbbbb.",
+  ".bwwwwwwkwwwb.",
+  ".bwwwwwbwbwwb.",
+  ".bwwccwbwbwwb.",
+  ".bwwccwbwbwwb.",
+  ".bwwwwwbwbwwb.",
+  ".bwwccwbwccwb.",
+  ".bwwccwbwccwb.",
+  ".bwwwwwbwbwwb.",
+  ".bbbbbbbbbbbb.",
+  "..dddddddddd..",
+  "..............",
+];
+
+const ICON_KAKOMON = [
+  "...yyyyyyyy...",
+  "..ywwwwwwwwy..",
+  "..ywrrrrrrwy..",
+  "..ywwwwwwwwy..",
+  "..ywbbbbbbwy..",
+  "..ywwwwwwwwy..",
+  "..ywbbbbbwwy..",
+  "..ywwwwwwwwy..",
+  "..ywwwwywwyy..",
+  "..yyyyyyyyyy..",
+  "...dddddddd...",
+  "..............",
+];
+
+const ICON_BEER = [
+  "..wwwwwww.....",
+  ".wwwwwwwww....",
+  ".wyyyyyyywgg..",
+  ".wyyyyyyyw.gg.",
+  ".wywyywyyw..g.",
+  ".wywyywyyw..g.",
+  ".wyyyyyyywgg..",
+  ".wyyyyyyyw....",
+  ".wyyyyyyyw....",
+  ".ggggggggg....",
+  "..............",
+];
+
+const ICON_COIN = [
+  "....yyyyyy....",
+  "..yyYYYYYYyy..",
+  ".yYYyyyyyyYYy.",
+  ".yYyYYyyYYyYy.",
+  ".yYyyYYYYyyYy.",
+  ".yYyyyYYyyyYy.",
+  ".yYyyYYYYyyYy.",
+  ".yYyyyYYyyyYy.",
+  ".yYYyyyyyyYYy.",
+  "..yyYYYYYYyy..",
+  "....yyyyyy....",
+];
+
+const ICON_TEXTBOOK = [
+  "...pppppppp...",
+  "..pPPPPPPPPp..",
+  "..pPyyyyyyPp..",
+  "..pPywwwwyPp..",
+  "..pPyyyyyyPp..",
+  "..pPPPPPPPPp..",
+  "..pPPPPPPPPp..",
+  "..pwwwwwwwwp..",
+  "..pppppppppp..",
+  "...dddddddd...",
+];
+
+const ICON_HAND = [
+  ".....yy.......",
+  "....y..y......",
+  ".....ss.ss....",
+  "..ss.ss.ss.ss.",
+  "..ss.ss.ss.ss.",
+  "..sssssssssss.",
+  "..sssssssssss.",
+  "..ssssssssss..",
+  "...ssssssss...",
+  "....bbbbbb....",
+];
+
+const ICON_NOTE = [
+  "..wwwwwwwwww..",
+  ".wbbbbbbbbbbw.",
+  ".wbbbb..bbbbw.",
+  ".wbb......bbw.",
+  ".wb..pppp..bw.",
+  ".wbb.p..p.bbw.",
+  ".wbbb....bbbw.",
+  ".wbbbbbbbbbbw.",
+  "..wwwwwwwwww..",
+];
+
+function drawCuteStudent(c, cx, cy, scale, isHonest, raisedHand, hasKakomon, walkPhase, gpa) {
+  const spr = raisedHand ? HERO_SPRITE_HAND : HERO_SPRITE;
+  const pal = isHonest
+    ? {
+        h: "#1e293b", s: "#ffd6b8", e: "#111827", p: "#ff9ebb",
+        b: "#2563eb", a: "#93c5fd", t: "#facc15", k: "#1e293b",
+      }
+    : {
+        h: "#facc15", s: "#ffd6b8", e: "#dc2626", p: "#fb7185",
+        b: "#be123c", a: "#fef08a", t: "#111827", k: "#111827",
+      };
+  const hop = walkPhase ? -2 : 0;
+  // 足元の影
+  px(c, cx - 5 * scale, cy + 12 * scale, 10 * scale, 2 * scale, "rgba(15,23,42,0.32)");
+  // GPAが高いと後ろにほわっとオーラ
+  if (gpa >= 1.5) {
+    const auraCol = gpa >= 3.0 ? "rgba(250, 204, 21, 0.38)" : "rgba(56, 189, 248, 0.30)";
+    px(c, cx - 7 * scale, cy + 1 * scale + hop, 14 * scale, 11 * scale, auraCol);
+  }
+  drawSpriteMatrix(c, cx - 6 * scale, cy + hop, scale, spr, pal);
+  // 真面目メガネ / 不良グラサン強調
+  if (isHonest) {
+    px(c, cx - 4 * scale, cy + 4 * scale + hop, 3 * scale, 1 * scale, "#60a5fa");
+    px(c, cx + 1 * scale, cy + 4 * scale + hop, 3 * scale, 1 * scale, "#60a5fa");
+  } else {
+    px(c, cx - 4 * scale, cy + 4 * scale + hop, 8 * scale, 1.5 * scale, "#111827");
+  }
+  // 過去問アイテムを横に浮かべる
+  if (hasKakomon) {
+    const fy = cy + 2 * scale + Math.round(Math.sin(tick * 0.12) * 1.5);
+    px(c, cx - 10 * scale, fy, 4 * scale, 5 * scale, "#fde047");
+    px(c, cx - 9 * scale, fy + 1 * scale, 2 * scale, 3 * scale, "#b45309");
+  }
+}
+
+function drawMiniCompanion(c, cx, cy, scale, idx, isHonest, bounce) {
+  const hairCols = ["#334155", "#78350f", "#b45309", "#1e293b", "#7c2d12"];
+  const shirtCols = ["#38bdf8", "#34d399", "#f472b6", "#a78bfa", "#fb923c"];
+  const pal = {
+    h: isHonest ? hairCols[idx % hairCols.length] : "#eab308",
+    s: "#ffd6b8",
+    e: "#111827",
+    b: shirtCols[idx % shirtCols.length],
+    p: "#334155",
+    k: "#1e293b",
+  };
+  px(c, cx - 4 * scale, cy + 9 * scale, 8 * scale, 1.5 * scale, "rgba(15,23,42,0.25)");
+  drawSpriteMatrix(c, cx - 5 * scale, cy - bounce, scale, MINI_SPRITE, pal);
+}
+
+/* ==================== 背景：熊本大学・黒髪キャンパス風 ==================== */
+function drawKurokamiBackground() {
+  // 1. 爽やかな青空グラデーション風ドット帯
+  px(ctx, 0, 0, W, 24, "#5bb8f5");
+  px(ctx, 0, 24, W, 24, "#7cc9f8");
+  px(ctx, 0, 48, W, 28, "#a6ddfb");
+
+  // ぽこぽこ白い雲（ゆっくり移動）
+  const cloudShift = Math.floor(tick * 0.15) % (W + 80);
+  const drawCloud = (bx, by) => {
+    const x = ((bx + cloudShift) % (W + 80)) - 40;
+    px(ctx, x, by, 28, 8, "#ffffff");
+    px(ctx, x + 5, by - 5, 16, 6, "#ffffff");
+    px(ctx, x + 2, by + 6, 24, 2, "#dbeafe");
+  };
+  drawCloud(30, 14);
+  drawCloud(180, 22);
+  drawCloud(340, 12);
+
+  // 2. 遠くの阿蘇・金峰山風の山並み
+  const peaks = [
+    [0, 56, 70], [45, 48, 85], [115, 54, 70], [280, 50, 90], [360, 44, 100], [430, 53, 60],
+  ];
+  for (const [px0, py0, pw] of peaks) {
+    for (let h = 0; h < HORIZON_Y - py0; h++) {
+      px(ctx, px0 + h * 0.4, py0 + h, pw - h * 0.8, 1, "#6b93b8");
+    }
+  }
+
+  // 3. 黒髪キャンパス名物・赤レンガ校舎（左右＆中央奥の五高記念館風塔）
+  const drawBrickBuilding = (bx, by, bw, bh, hasTower) => {
+    // レンガ壁
+    px(ctx, bx, by, bw, bh, "#b84a39");
+    // 白い石の横帯（五高/赤レンガ建築アクセント）
+    px(ctx, bx, by + 6, bw, 3, "#f1e9d2");
+    px(ctx, bx, by + bh - 6, bw, 3, "#f1e9d2");
+    // レンガ目地ドット
+    for (let ry = by + 11; ry < by + bh - 8; ry += 5) {
+      for (let rx = bx + ((ry % 10 === 0) ? 2 : 6); rx < bx + bw - 4; rx += 9) {
+        px(ctx, rx, ry, 5, 2, "#9a3829");
+      }
+    }
+    // 屋根
+    px(ctx, bx - 3, by - 6, bw + 6, 6, "#3b4764");
+    px(ctx, bx + 2, by - 10, bw - 4, 4, "#4b5a7d");
+    // アーチ風窓
+    for (let wx = bx + 7; wx < bx + bw - 10; wx += 15) {
+      px(ctx, wx, by + 13, 8, 13, "#fef3c7");
+      px(ctx, wx + 1, by + 14, 6, 11, "#60a5fa");
+      px(ctx, wx + 1, by + 14, 2, 5, "#bae6fd");
+      px(ctx, wx - 1, by + 26, 10, 2, "#f1e9d2");
+    }
+    if (hasTower) {
+      const tx = bx + Math.floor(bw / 2) - 9;
+      px(ctx, tx, by - 22, 18, 16, "#b84a39");
+      px(ctx, tx - 2, by - 26, 22, 5, "#3b4764");
+      px(ctx, tx + 4, by - 32, 10, 6, "#3b4764");
+      px(ctx, tx + 8, by - 36, 2, 4, "#f59e0b");
+      // 時計
+      px(ctx, tx + 5, by - 17, 8, 8, "#fffdf5");
+      px(ctx, tx + 8, by - 15, 2, 3, "#1e293b");
+      px(ctx, tx + 8, by - 13, 3, 1, "#1e293b");
+    }
+  };
+  drawBrickBuilding(6, 36, 98, 40, false);
+  drawBrickBuilding(376, 36, 98, 40, false);
+  drawBrickBuilding(194, 40, 92, 36, true);
+
+  // 4. 地面（芝生とキャンパスの木漏れ日）
+  px(ctx, 0, HORIZON_Y, W, H - HORIZON_Y, "#4b9e56");
+  // 芝生のチェッカー濃淡（ゆるい奥行き感）
+  for (let y = HORIZON_Y; y < H; y += 16) {
+    if (((y - HORIZON_Y) / 16) % 2 === 0) {
+      px(ctx, 0, y, W, 8, "#58ae63");
+    }
+  }
+
+  // 5. 左右の大きなクスノキ・イチョウ並木＋木漏れ日
+  const drawTree = (tx, ty, s, isGinkgo) => {
+    px(ctx, tx - 3 * s, ty, 6 * s, 14 * s, "#784421");
+    const c1 = isGinkgo ? "#eab308" : "#228b46";
+    const c2 = isGinkgo ? "#fde047" : "#38b35d";
+    const c3 = isGinkgo ? "#fef08a" : "#7ee081";
+    px(ctx, tx - 11 * s, ty - 11 * s, 22 * s, 14 * s, c1);
+    px(ctx, tx - 8 * s, ty - 15 * s, 16 * s, 12 * s, c2);
+    px(ctx, tx - 4 * s, ty - 13 * s, 7 * s, 5 * s, c3);
+  };
+  drawTree(24, 70, 1.4, false);
+  drawTree(456, 70, 1.4, true);
+  drawTree(14, 124, 1.7, true);
+  drawTree(466, 124, 1.7, false);
+  drawTree(8, 198, 2.0, false);
+  drawTree(472, 198, 2.0, true);
+
+  // 木漏れ日のきらきら光（芝生上にゆらゆら）
+  const dappleAlpha = 0.25 + 0.1 * Math.sin(tick * 0.06);
+  ctx.fillStyle = `rgba(254, 249, 195, ${dappleAlpha.toFixed(2)})`;
+  const dapples = [[42, 142, 14], [38, 210, 18], [428, 150, 14], [430, 220, 18], [62, 178, 10], [410, 182, 10]];
+  for (const [dx, dy, dw] of dapples) {
+    ctx.fillRect(dx, dy, dw, 4);
+  }
+}
+
+/* ==================== 3レーン並木道コース（ゆるい奥行き台形） ==================== */
+function laneGeometry(y) {
+  const t = Math.max(0, Math.min(1, (y - HORIZON_Y) / (BOTTOM_Y - HORIZON_Y)));
+  const halfW = 72 + t * 130; // 奥72 -> 手前202 (幅 144 -> 404)
+  const centerX = W / 2;
+  const laneW = (halfW * 2) / 3;
+  return { centerX, halfW, laneW, t };
+}
+
+function laneCenterX(laneIdx, y) {
+  const g = laneGeometry(y);
+  return g.centerX + (laneIdx - 1) * g.laneW;
+}
+
+function drawCourseTrack() {
+  // 台形の舗装道路（1ラインずつくっきり描画）
+  for (let y = HORIZON_Y; y < BOTTOM_Y; y++) {
+    const g = laneGeometry(y);
+    const x0 = Math.round(g.centerX - g.halfW);
+    const w = Math.round(g.halfW * 2);
+    // 赤レンガ縁石
+    px(ctx, x0 - 4, y, 4, 1, "#b84a39");
+    px(ctx, x0 + w, y, 4, 1, "#b84a39");
+    // 石畳コース本体（交互の色帯）
+    const stripe = Math.floor((y + stepScroll) / 14) % 2 === 0;
+    px(ctx, x0, y, w, 1, stripe ? "#ece4cf" : "#e2d7bc");
+    // レーン境界線（白破線）
+    if (Math.floor((y + stepScroll) / 7) % 2 === 0) {
+      const div1 = Math.round(g.centerX - g.laneW * 0.5);
+      const div2 = Math.round(g.centerX + g.laneW * 0.5);
+      px(ctx, div1 - 1, y, 2, 1, "#94a3b8");
+      px(ctx, div2 - 1, y, 2, 1, "#94a3b8");
+    }
+  }
+
+  // 下端にレーン名表示（HiDPIテキストレイヤー）
+  const labels = ["左(0)", "中央(1)", "右(2)"];
+  for (let l = 0; l < 3; l++) {
+    const lx = laneCenterX(l, BOTTOM_Y - 8);
+    drawCrispPill(lx, BOTTOM_Y - 7, labels[l], 6.4, "rgba(30, 36, 54, 0.82)", "#fffdf5", "rgba(255,253,245,0.45)");
+  }
+}
+
+/* ==================== Step 10 卒研発表ステージ＆看板 ==================== */
+function drawGoalStage(y, scale, showLaneLabels, isNextGoal = false) {
+  const g = laneGeometry(y);
+  const w = g.halfW * 2;
+  const x0 = g.centerX - g.halfW;
+  const sh = Math.round(24 * scale);
+  // ステージ台＋紅白幕風
+  px(ctx, x0, y - 4, w, 10 * scale, "#b45309");
+  for (let i = 0; i < 12; i++) {
+    const sw = w / 12;
+    px(ctx, x0 + i * sw, y + 4 * scale, sw, 6 * scale, i % 2 === 0 ? "#dc2626" : "#ffffff");
+  }
+  // 看板アーチ
+  const bw = Math.round(130 * scale);
+  const bh = Math.round(18 * scale);
+  px(ctx, g.centerX - bw / 2 - 4, y - sh - 2, 4, sh + 4, "#78350f");
+  px(ctx, g.centerX + bw / 2, y - sh - 2, 4, sh + 4, "#78350f");
+  px(ctx, g.centerX - bw / 2, y - sh - bh / 2, bw, bh, "#1e3a8a");
+  px(ctx, g.centerX - bw / 2 + 2, y - sh - bh / 2 + 2, bw - 4, bh - 4, "#fef08a");
+  drawCrispText(g.centerX, y - sh, "★ 卒研発表ステージ ★", Math.max(6.5, 9.2 * scale), "#9e3324", "center", "middle");
+
+  if (showLaneLabels) {
+    const pres = ["共同(人>=25)", "理論(GPA>=1.5)", "実装(>=1.2万)"];
+    const pCols = ["#ea580c", "#0284c7", "#059669"];
+    for (let l = 0; l < 3; l++) {
+      const lx = laneCenterX(l, y + 8);
+      const reachable = isNextGoal && state && Math.abs(l - state.lane) <= 1;
+      const borderCol = reachable ? "#f59e0b" : pCols[l];
+      drawCrispPill(lx, y + 4, pres[l], 6.4, "#fffdf5", pCols[l], borderCol);
+      if (reachable) {
+        const act = l < state.lane ? "left" : (l === state.lane ? "stay" : "right");
+        tileHitboxes.push({ x: lx - 36, y: y - 4, w: 72, h: 18, action: act });
+      }
+    }
+  }
+}
+
+/* ==================== 先生・イベント可愛いドットカード ==================== */
+function shortLabel(tile) {
+  const m = {
+    prof_katsu: ["勝○先生", "人>=30"],
+    prof_ashi: ["芦○先生", "人<=15"],
+    prof_ue: ["上○先生", "人15-30"],
+    prof_ari: ["有○先生", "GPA>=1.5"],
+    prof_i: ["伊○○先生", "態度判定"],
+    prof_hosano: ["H○san○先生", "挙手+50"],
+    prof_tsune: ["常○先生", "巡回注意!"],
+    prof_ku: ["久○先生", "過去問GET"],
+    prof_saga: ["嵯○先生", "過去問裏目"],
+    prof_moro: ["諸○先生", "安全オンデマ"],
+    prof_ki: ["木○先生", "救済++"],
+    evt_library: ["図書館", "GPA+0.3"],
+    evt_senpai: ["先輩", "過去問GET"],
+    evt_nomikai: ["飲み会", "人+12/-4千"],
+    evt_arbeit: ["バイト", "+8000円"],
+    evt_textbook: ["課金教材", "GPA+0.4"],
+    evt_hand: ["挙手", "挙手ON"],
+    evt_daihen: ["代返", "人+4/+2千"],
+    pres_left: ["共同発表", "人>=25"],
+    pres_center: ["理論発表", "GPA>=1.5"],
+    pres_right: ["実装発表", ">=1.2万円"],
+  };
+  return m[tile.tile_id] || [tile.name, ""];
+}
+
+function drawTileSprite(cx, cy, scale, tile) {
+  if (tile.kind === "prof") {
+    const robeMap = {
+      prof_katsu: "#2563eb",
+      prof_ashi: "#7c3aed",
+      prof_ue: "#059669",
+      prof_ari: "#1d4ed8",
+      prof_i: "#dc2626",
+      prof_hosano: "#0284c7",
+      prof_tsune: "#d97706",
+      prof_ku: "#92400e",
+      prof_saga: "#9333ea",
+      prof_moro: "#0d9488",
+      prof_ki: "#ec4899",
+    };
+    const pal = {
+      m: "#1e293b",
+      h: tile.tile_id === "prof_ki" ? "#fef08a" : "#64748b",
+      s: "#ffd6b8",
+      g: tile.tile_id === "prof_saga" ? "#ef4444" : "#111827",
+      r: robeMap[tile.tile_id] || "#3b82f6",
+      t: "#fde047",
+      p: "#334155",
+      k: "#111827",
+    };
+    drawSpriteMatrix(ctx, cx - 7 * scale, cy - 8 * scale, scale, PROF_SPRITE, pal);
+    // 木○先生にハート、嵯○先生に！マーク
+    if (tile.tile_id === "prof_ki") {
+      px(ctx, cx + 6 * scale, cy - 9 * scale, 3 * scale, 2 * scale, "#f43f5e");
+    } else if (tile.tile_id === "prof_saga" || tile.tile_id === "prof_tsune") {
+      px(ctx, cx + 6 * scale, cy - 10 * scale, 2 * scale, 5 * scale, "#ef4444");
+      px(ctx, cx + 6 * scale, cy - 4 * scale, 2 * scale, 2 * scale, "#ef4444");
+    }
+    return;
+  }
+
+  if (tile.kind === "pres") {
+    drawSpriteMatrix(ctx, cx - 5 * scale, cy - 6 * scale, scale, ICON_COIN, {
+      y: "#ca8a04", Y: "#fef08a",
+    });
+    return;
+  }
+
+  // イベントマスごとの可愛いアイコン
+  if (tile.tile_id === "evt_library") {
+    drawSpriteMatrix(ctx, cx - 7 * scale, cy - 7 * scale, scale, ICON_BOOK, {
+      b: "#1d4ed8", w: "#ffffff", k: "#94a3b8", c: "#38bdf8", d: "#1e3a8a",
+    });
+  } else if (tile.tile_id === "evt_senpai") {
+    drawSpriteMatrix(ctx, cx - 6 * scale, cy - 6 * scale, scale, ICON_KAKOMON, {
+      y: "#ca8a04", w: "#fef9c3", r: "#ef4444", b: "#2563eb", d: "#78350f",
+    });
+  } else if (tile.tile_id === "evt_nomikai") {
+    drawSpriteMatrix(ctx, cx - 6 * scale, cy - 6 * scale, scale, ICON_BEER, {
+      w: "#ffffff", y: "#f59e0b", g: "#d97706",
+    });
+  } else if (tile.tile_id === "evt_arbeit") {
+    drawSpriteMatrix(ctx, cx - 6 * scale, cy - 6 * scale, scale, ICON_COIN, {
+      y: "#b45309", Y: "#fde047",
+    });
+  } else if (tile.tile_id === "evt_textbook") {
+    drawSpriteMatrix(ctx, cx - 6 * scale, cy - 6 * scale, scale, ICON_TEXTBOOK, {
+      p: "#6d28d9", P: "#a78bfa", y: "#fde047", w: "#ffffff", d: "#4c1d95",
+    });
+  } else if (tile.tile_id === "evt_hand") {
+    drawSpriteMatrix(ctx, cx - 6 * scale, cy - 6 * scale, scale, ICON_HAND, {
+      y: "#facc15", s: "#ffd6b8", b: "#0284c7",
+    });
+  } else {
+    drawSpriteMatrix(ctx, cx - 6 * scale, cy - 6 * scale, scale, ICON_NOTE, {
+      w: "#ffffff", b: "#e11d48", p: "#fda4af",
+    });
+  }
+}
+
+function drawTileBox(laneIdx, y, scale, tile, isNextRow) {
+  const cx = laneCenterX(laneIdx, y);
+  const bw = Math.round(86 * scale);
+  const bh = Math.round(40 * scale);
+  const bx = Math.round(cx - bw / 2);
+  const by = Math.round(y - bh);
+
+  const reachable = isNextRow && state.parent_chosen && Math.abs(laneIdx - state.lane) <= 1;
+  const blocked = isNextRow && tile.cost_money > state.money;
+
+  let borderCol = "#475569";
+  let bgCol = "#fffdf5";
+  if (tile.kind === "prof") { borderCol = "#dc2626"; bgCol = "#fff1f2"; }
+  else if (tile.kind === "pres") { borderCol = "#d97706"; bgCol = "#fef9c3"; }
+  else { borderCol = "#0284c7"; bgCol = "#f0f9ff"; }
+
+  if (reachable && !blocked) {
+    borderCol = (Math.floor(tick / 15) % 2 === 0) ? "#f59e0b" : "#eab308";
+  }
+  if (blocked) {
+    borderCol = "#64748b";
+    bgCol = "#cbd5e1";
+  }
+
+  // カード土台（ドット枠）
+  px(ctx, bx - 2, by - 2, bw + 4, bh + 4, borderCol);
+  px(ctx, bx, by, bw, bh, bgCol);
+
+  if (isNextRow && reachable && !blocked) {
+    const act = laneIdx < state.lane ? "left" : (laneIdx === state.lane ? "stay" : "right");
+    tileHitboxes.push({ x: bx - 2, y: by - 2, w: bw + 4, h: bh + 4, action: act });
+  }
+
+  // ドット絵アイコン（左〜上側）
+  const iconScale = scale >= 0.85 ? 1.8 : 1.3;
+  drawTileSprite(cx, by + Math.round(13 * scale), iconScale, tile);
+
+  // 名前＆効果短文（HiDPIテキストレイヤーにくっきり描画）
+  const [nameStr, subStr] = shortLabel(tile);
+  drawCrispText(
+    cx,
+    by + 25.5 * scale,
+    nameStr,
+    scale >= 0.85 ? 7.6 : 6.4,
+    blocked ? "#475569" : "#1e2436",
+    "center",
+    "middle"
+  );
+  drawCrispText(
+    cx,
+    by + 34.8 * scale,
+    blocked ? "資金不足" : subStr,
+    scale >= 0.85 ? 6.6 : 5.6,
+    blocked ? "#b91c1c" : (tile.kind === "prof" ? "#b91c1c" : "#0369a1"),
+    "center",
+    "middle"
+  );
+}
+
+/* ==================== 視界外：もくもく雲＋「？」のドット幕 ==================== */
+function drawCloudMysteryWall(y) {
+  const g = laneGeometry(y);
+  const leftX = g.centerX - g.halfW - 14;
+  const rightX = g.centerX + g.halfW + 14;
+  const bob = Math.round(Math.sin(tick * 0.07) * 1.5);
+
+  // 薄いミスト帯
+  ctx.fillStyle = "rgba(241, 245, 249, 0.72)";
+  ctx.fillRect(Math.round(leftX), Math.round(y - 26), Math.round(rightX - leftX), 26);
+
+  // モクモク雲を横一列に並べる
+  for (let cx = leftX + 10; cx <= rightX - 10; cx += 24) {
+    const cy = y - 10 + ((Math.round(cx) % 2 === 0) ? bob : -bob);
+    px(ctx, cx - 14, cy - 8, 28, 14, "#ffffff");
+    px(ctx, cx - 10, cy - 13, 20, 8, "#ffffff");
+    px(ctx, cx - 12, cy + 4, 24, 3, "#cbd5e1");
+  }
+
+  // 各レーンに「？」の可愛い幕（枠はドット、文字はHiDPI）
+  for (let l = 0; l < 3; l++) {
+    const lx = laneCenterX(l, y);
+    px(ctx, lx - 14, y - 22 + bob, 28, 18, "#475569");
+    px(ctx, lx - 12, y - 20 + bob, 24, 14, "#fef08a");
+    drawCrispText(lx, y - 13 + bob, "?", 10.5, "#b45309", "center", "middle");
+  }
+
+  const rem = 10 - (state.step + 2);
+  drawCrispPill(
+    g.centerX,
+    y - 27,
+    `この先 Step ${state.step + 3}〜10 は雲の中（あと${rem}歩）`,
+    6.4,
+    "rgba(255, 253, 245, 0.9)",
+    "#1e293b",
+    "#64748b"
+  );
+}
+
+/* ==================== メイン描画ループ ==================== */
+function renderFrame() {
+  tick++;
+  syncTextCanvasSize();
+  ctx.clearRect(0, 0, W, H);
+  tctx.setTransform(overlayDpr, 0, 0, overlayDpr, 0, 0);
+  tctx.clearRect(0, 0, overlayCssW, overlayCssH);
+  tileHitboxes = [];
+
+  // 滑らか移動＆跳ねアニメ
+  visualLane += (targetLane - visualLane) * 0.25;
+  if (Math.abs(targetLane - visualLane) < 0.01) visualLane = targetLane;
+  if (hopTimer > 0) hopTimer--;
+
+  drawKurokamiBackground();
+  drawCourseTrack();
+
+  if (state) {
+    const details = state.visible_details || [];
+
+    // 1. 最奥：まだ雲の向こうに卒研発表ステージ看板（Step 8以降なら実体マス表示）
+    if (state.step <= 7) {
+      drawGoalStage(HORIZON_Y + 12, 0.55, false);
+      drawCloudMysteryWall(HORIZON_Y + 34);
+    }
+
+    // 2. 2手先 (t+2, offset = 1)
+    if (!state.done && details.length >= 2) {
+      const y2 = 132;
+      if (state.step + 2 === 10) {
+        drawGoalStage(y2, 0.78, true);
+      } else {
+        for (let l = 0; l < 3; l++) {
+          drawTileBox(l, y2, 0.78, details[1][l], false);
+        }
+        const tag2 = state.last_ripple ? `Step ${state.step + 2} (2手先 ★連鎖変化!)` : `Step ${state.step + 2} (2手先)`;
+        drawCrispPill(96, y2 - 36, tag2, 6.2, "rgba(240, 249, 255, 0.92)", "#0369a1", "#0284c7", "left");
+      }
+    }
+
+    // 3. 次の1手 (t+1, offset = 0)
+    if (!state.done && details.length >= 1) {
+      const y1 = 186;
+      if (state.step + 1 === 10) {
+        drawGoalStage(y1, 0.96, true, true);
+      } else {
+        for (let l = 0; l < 3; l++) {
+          drawTileBox(l, y1, 0.98, details[0][l], true);
+        }
+        drawCrispPill(62, y1 - 46, `Step ${state.step + 1} (次の手：クリックOK)`, 6.6, "rgba(254, 249, 195, 0.95)", "#92400e", "#d97706", "left");
+      }
+    }
+
+    // 4. プレイヤー＆仲間の可愛い群衆（ぞろぞろ隊列）
+    const baseY = 224;
+    const heroX = laneCenterX(visualLane, baseY);
+    const hopOffset = hopTimer > 0 ? Math.round(Math.sin((hopTimer / 14) * Math.PI) * 10) : 0;
+    const walkPhase = Math.floor(tick / 14) % 2;
+
+    const totalStu = state.parent_chosen ? state.students : 5;
+    const compCount = Math.min(35, Math.max(0, totalStu - 1));
+    // 奥の仲間が先に描かれないよう、手前（後ろの列）から重ねるなら奥から描く＝画面下ほど手前なので y 小さい→大きい順
+    const compList = [];
+    for (let i = 0; i < compCount; i++) {
+      const row = Math.floor(i / 5);
+      const col = (i % 5) - 2;
+      const cy = baseY + 14 + row * 6;
+      const cx = heroX + col * 13 + (row % 2 === 0 ? 0 : 5);
+      const bounce = (hopTimer > 0)
+        ? Math.round(Math.sin(((hopTimer + i) % 14) / 14 * Math.PI) * 6)
+        : ((Math.floor((tick + i * 3) / 14) % 2 === 0) ? 1 : 0);
+      compList.push({ idx: i, cx, cy, bounce });
+    }
+    // リーダーを先に描き、後ろに続く仲間を少し下に重ねてぞろぞろ感を出す
+    drawCuteStudent(
+      ctx,
+      heroX,
+      baseY - 10 - hopOffset,
+      2,
+      !state.parent_chosen || state.is_honest,
+      !!state.raised_hand,
+      !!state.has_kakomon,
+      walkPhase,
+      state.gpa || 0
+    );
+    for (const m of compList) {
+      drawMiniCompanion(ctx, m.cx, m.cy, 1, m.idx, !state.parent_chosen || state.is_honest, m.bounce);
+    }
+
+    // 仲間人数フキダシ（HiDPI吹き出しでくっきり表示）
+    if (state.parent_chosen) {
+      drawCrispSpeechBubble(heroX, baseY - 15 - hopOffset, `仲間 ${state.students}人`, "#0284c7");
+    }
+  }
+
+  requestAnimationFrame(renderFrame);
+}
+
+/* ==================== UI 更新 ==================== */
+function renderParentCards() {
+  const box = document.getElementById("parentCards");
+  const opts = state.parent_options || [];
+  box.innerHTML = opts.map(p => `
+    <button class="p-card" onclick="chooseParent('${p.parent_id}')">
+      <div class="p-card-top">
+        <canvas id="pc_${p.parent_id}" width="32" height="32"></canvas>
+        <div>
+          <div class="p-name">${p.label}</div>
+          <div class="p-nums">人${p.students} / GPA${p.gpa.toFixed(2)} / ${p.money.toLocaleString()}円</div>
+        </div>
+      </div>
+      <div class="p-desc">${p.summary}</div>
+    </button>
+  `).join("");
+
+  opts.forEach(p => {
+    const c = document.getElementById("pc_" + p.parent_id);
+    if (!c) return;
+    const c2 = c.getContext("2d");
+    c2.imageSmoothingEnabled = false;
+    drawCuteStudent(c2, 16, 4, 2, p.is_honest, p.raised_hand, p.has_kakomon, 0, p.gpa);
+  });
+}
+
+function updateUI() {
+  if (!state) return;
+  document.getElementById("stStep").textContent = `${state.step}/10`;
+  document.getElementById("stStu").textContent = state.parent_chosen ? `${state.students}人` : "-";
+  document.getElementById("stGpa").textContent = state.parent_chosen
+    ? `${state.gpa.toFixed(2)} [${state.gpa_grade}]`
+    : "-";
+  document.getElementById("stMon").textContent = state.parent_chosen ? `${state.money.toLocaleString()}円` : "-";
+  document.getElementById("stScore").textContent = Math.round(state.score);
+
+  const flKak = document.getElementById("flKak");
+  const flHon = document.getElementById("flHon");
+  const flHand = document.getElementById("flHand");
+  flKak.textContent = state.has_kakomon ? "過去問:有" : "過去問:無";
+  flKak.className = "flag-pill" + (state.has_kakomon ? " kak-on" : "");
+
+  if (!state.parent_chosen) {
+    flHon.textContent = "態度:-";
+    flHon.className = "flag-pill";
+  } else {
+    flHon.textContent = state.is_honest ? "態度:真面目" : "態度:不良";
+    flHon.className = "flag-pill " + (state.is_honest ? "hon-ok" : "hon-bad");
+  }
+  flHand.textContent = state.raised_hand ? "挙手:ON" : "挙手:OFF";
+  flHand.className = "flag-pill" + (state.raised_hand ? " hand-on" : "");
+
+  const msg = document.getElementById("msgLog");
+  if (!state.parent_chosen) {
+    msg.innerHTML = `<span class="sub">【準備中】</span> まず初期ビルドを選んで、黒髪キャンパスを走り出そう！`;
+  } else if (state.last_event) {
+    const ev = state.last_event;
+    const ripple = state.last_ripple ? ` <span class="sub">★${state.last_ripple}</span>` : "";
+    msg.innerHTML = `<span class="sub">Step ${ev.step} [${ev.name}]</span> ${ev.note}${ripple}`;
+  }
+
+  const legal = new Set(state.legal_actions || []);
+  const row0 = (state.visible_details && state.visible_details[0]) || [];
+  const cfg = [
+    ["btnLeft", "subLeft", "left", state.lane - 1],
+    ["btnStay", "subStay", "stay", state.lane],
+    ["btnRight", "subRight", "right", state.lane + 1],
+  ];
+  for (const [bid, sid, act, targetL] of cfg) {
+    const btn = document.getElementById(bid);
+    const sub = document.getElementById(sid);
+    btn.disabled = !state.parent_chosen || state.done || !legal.has(act);
+    if (!state.parent_chosen || state.done || targetL < 0 || targetL > 2 || !row0[targetL]) {
+      sub.textContent = "-";
+    } else {
+      const tile = row0[targetL];
+      const [nStr, sStr] = shortLabel(tile);
+      sub.textContent = tile.cost_money > state.money ? `${nStr}(資金不足)` : `${nStr} ${sStr}`;
+    }
+  }
+
+  const pOv = document.getElementById("parentOverlay");
+  if (!state.parent_chosen && !state.done) {
+    pOv.classList.remove("hidden");
+    renderParentCards();
+  } else {
+    pOv.classList.add("hidden");
+  }
+
+  const rOv = document.getElementById("resultOverlay");
+  if (state.done) {
+    rOv.classList.remove("hidden");
+    document.getElementById("resScore").textContent = `${Math.round(state.score)} 点`;
+    const r = state.ranks || {};
+    if (state.gameover_reason) {
+      document.getElementById("resTitle").textContent = "GAME OVER...";
+      document.getElementById("resReason").textContent = `理由: ${state.gameover_reason} (Step ${state.step})`;
+    } else {
+      document.getElementById("resTitle").textContent = "★ 卒研発表 クリア！ ★";
+      document.getElementById("resReason").textContent = `発表ボーナス: ${state.thesis_bonus >= 0 ? "+" : ""}${state.thesis_bonus} 点`;
+    }
+    document.getElementById("rankGrid").innerHTML = [
+      ["仲間人数", r.students || "-", `${state.students}人`],
+      ["GPA", r.gpa || "-", state.gpa.toFixed(2)],
+      ["お金", r.money || "-", `${state.money.toLocaleString()}円`],
+      ["総合ランク", r.total || "-", `${Math.round(state.score)}点`],
+    ].map(([lbl, rv, sub]) => `
+      <div class="rank-cell">
+        <div class="rank-lbl">${lbl}</div>
+        <div class="rank-val">${rv}</div>
+        <div class="rank-sub">${sub}</div>
+      </div>
+    `).join("");
+  } else {
+    rOv.classList.add("hidden");
+  }
+
+  targetLane = state.lane;
+}
+
+async function resetGame(seed) {
+  state = await apiPost("/api/reset", { seed });
+  visualLane = targetLane = state.lane;
+  hopTimer = 0;
+  updateUI();
+}
+
+async function chooseParent(pid) {
+  state = await apiPost("/api/step", { action: pid });
+  hopTimer = 14;
+  updateUI();
+}
+
+async function moveStep(action) {
+  if (!state || state.done || !state.parent_chosen) return;
+  if (!(state.legal_actions || []).includes(action)) return;
+  state = await apiPost("/api/step", { action });
+  hopTimer = 14;
+  stepScroll = (stepScroll + 14) % 28;
+  updateUI();
+}
+
+canvas.addEventListener("click", (e) => {
+  if (!state || state.done || !state.parent_chosen) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (W / rect.width);
+  const y = (e.clientY - rect.top) * (H / rect.height);
+  for (const hb of tileHitboxes) {
+    if (x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h) {
+      moveStep(hb.action);
+      return;
+    }
+  }
+});
+
+document.getElementById("btnLeft").addEventListener("click", () => moveStep("left"));
+document.getElementById("btnStay").addEventListener("click", () => moveStep("stay"));
+document.getElementById("btnRight").addEventListener("click", () => moveStep("right"));
+document.getElementById("btnReset").addEventListener("click", () => resetGame(Number(document.getElementById("seedInput").value) || 0));
+document.getElementById("btnRetry").addEventListener("click", () => resetGame(Number(document.getElementById("seedInput").value) || 0));
+document.getElementById("btnNextSeed").addEventListener("click", () => {
+  const next = (Number(document.getElementById("seedInput").value) || 0) + 1;
+  document.getElementById("seedInput").value = String(next);
+  resetGame(next);
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.target && e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); moveStep("left"); }
+  else if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); moveStep("stay"); }
+  else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); moveStep("right"); }
+  else if (e.key === "r" || e.key === "R") {
+    e.preventDefault();
+    resetGame(Number(document.getElementById("seedInput").value) || 0);
+  }
+});
+
+resetGame(0);
+requestAnimationFrame(renderFrame);
+</script>
+</body>
+</html>
