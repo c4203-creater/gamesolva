@@ -120,19 +120,38 @@
   /* --- 画面2: 初期ビルド選択 --- */
   .build-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
   }
+  @media (max-width:900px) { .build-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media (max-width:620px) { .build-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .gacha-machine { position:relative; width:min(450px,90vw); margin:4px auto 10px; transform-origin:50% 90%; }
+  .gacha-machine svg { width:100%; display:block; filter:drop-shadow(0 5px 0 #070912); }
+  .gacha-machine.spinning { animation: machine-wobble .12s linear infinite; }
+  .gacha-machine.spinning::after { content:""; position:absolute; left:50%; bottom:4%; width:42px; height:54px; border:3px solid white; border-radius:50%; background:linear-gradient(90deg,#22d3ee 0 48%,#fef08a 49% 100%); box-shadow:0 0 22px #fff; animation:capsule-launch .9s cubic-bezier(.2,.8,.25,1) forwards; }
+  .gacha-ball { transform-origin:75px 52px; }
+  .gacha-machine.spinning .gacha-ball { animation: capsule-spin .22s linear infinite; }
+  @keyframes machine-wobble { 0%,100%{transform:rotate(-3deg)} 50%{transform:rotate(3deg)} }
+  @keyframes capsule-spin { to { transform:rotate(360deg) translateX(4px); } }
+  @keyframes capsule-launch { 0%{transform:translate(-50%,0) scale(.45) rotate(0);opacity:0} 18%{opacity:1} 75%{transform:translate(-50%,-230px) scale(1.5) rotate(540deg);opacity:1} 100%{transform:translate(-50%,-300px) scale(.15) rotate(900deg);opacity:0} }
+  .gacha-card { aspect-ratio:3/4; overflow:hidden; }
+  .gacha-card.gacha-reveal { transform-origin:50% 100%; animation:card-open .65s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes card-open { 0%{transform:perspective(700px) rotateX(-88deg) scale(.35);opacity:0} 65%{transform:perspective(700px) rotateX(8deg) scale(1.06);opacity:1} 100%{transform:perspective(700px) rotateX(0) scale(1);opacity:1} }
+  #gachaButton { position:absolute; z-index:4; left:50%; top:50%; transform:translate(-50%,-50%); min-width:190px; padding:14px 20px; border:3px solid #fff1f2; border-radius:999px; background:linear-gradient(#ef4444,#991b1b); color:#fff; font-size:19px; text-shadow:0 2px #7f1d1d; box-shadow:0 5px 0 #7f1d1d,0 0 22px #fecaca; }
+  #gachaButton:hover:not(:disabled) { transform:translate(-50%,-54%); background:linear-gradient(#f87171,#b91c1c); }
+  #gachaButton:active:not(:disabled) { transform:translate(-50%,-48%); }
+  #gachaButton:disabled { transform:translate(-50%,-50%); }
   .build-card {
     background: var(--panel-dark);
     border: 3px solid #49568f;
     box-shadow: 0 5px 0 #070912;
-    padding: 12px;
+    padding: 8px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 5px;
     cursor: pointer;
     text-align: left;
+    align-items: stretch;
     transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
   }
   .build-card:hover {
@@ -146,26 +165,21 @@
   }
   .build-art {
     width: 100%;
-    height: 120px;
+    height: 100%;
     background: #090c18;
     border: 2px solid #353f6e;
     image-rendering: pixelated;
   }
-  .build-name { font-size: 15px; font-weight: bold; color: var(--accent); }
-  .build-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-    font-size: 11px;
-  }
-  .build-stat-pill {
-    background: #171c34;
-    border: 1px solid #3b4678;
-    padding: 4px 5px;
-    text-align: center;
-  }
-  .build-stat-pill b { display: block; font-size: 13px; color: #fff; }
-  .build-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .build-portrait { height:48%; min-height:132px; border:2px solid #353f6e; background:#090c18; }
+  .build-name { font-size: 15px; font-weight: bold; color: var(--accent); line-height:1.25; }
+  .build-stats { list-style:none; display:grid; gap:3px; margin:0; padding:0; font-size:12px; }
+  .build-stats li { display:flex; justify-content:space-between; align-items:center; gap:4px; padding:3px 6px; border-radius:4px; background:#171c34; border-left:4px solid var(--stat-color,#64748b); }
+  .build-stats b { color:var(--stat-color,#fff); }
+  .build-stats .high { --stat-color:#4ade80; }
+  .build-stats .mid { --stat-color:#facc15; }
+  .build-stats .low { --stat-color:#fb7185; }
+  .build-tags { display:flex; flex-wrap:wrap; gap:4px; }
+  .build-tags .badge { font-size:10px; }
 
   /* --- 画面3: プレイ画面（フルワイド） --- */
   .hud-compact {
@@ -412,7 +426,7 @@
       <div>
         <div class="title-main" style="font-size:22px;">初期ビルドを選択してください</div>
         <div style="font-size:12px; color:var(--muted); margin-top:2px;">
-          5枚のビルドカードから1つ選ぶとゲーム画面へ進みます（Seed: <span id="buildSeedLabel">0</span>）
+          ガチャを引いて候補から親を選びます（Seed: <span id="buildSeedLabel">0</span>）
         </div>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
@@ -424,6 +438,20 @@
         <button onclick="askBuildHint()">AIのおすすめを見る</button>
         <button onclick="showScreen('intro')">◀ ルール説明へ戻る</button>
       </div>
+    </div>
+    <div class="pixel-box" id="gachaInfo" style="font-size:15px;font-weight:bold"></div>
+    <div class="gacha-machine" id="gachaMachine" aria-label="親ガチャマシン">
+      <svg viewBox="0 0 150 150" role="img" aria-label="カプセルが入ったガチャ機">
+        <rect x="22" y="8" width="106" height="118" rx="12" fill="#dc2626" stroke="#fecaca" stroke-width="5"/>
+        <circle cx="75" cy="47" r="38" fill="#bfdbfe" fill-opacity=".34" stroke="#eff6ff" stroke-opacity=".95" stroke-width="5"/>
+        <ellipse cx="75" cy="47" rx="27" ry="31" fill="#fff" fill-opacity=".10" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+        <circle cx="56" cy="42" r="13" fill="#fb7185"/><circle cx="91" cy="38" r="12" fill="#38bdf8"/><circle cx="76" cy="62" r="13" fill="#facc15"/>
+        <path d="M35 87h80v20H35z" fill="#991b1b" stroke="#fecaca" stroke-width="3"/>
+        <circle cx="104" cy="96" r="7" fill="#fde047" stroke="#fff7ed" stroke-width="2"/>
+        <path d="M42 126h66l10 15H32z" fill="#7f1d1d" stroke="#fecaca" stroke-width="4"/>
+        <g class="gacha-ball"><circle cx="75" cy="119" r="13" fill="#22d3ee" stroke="#fff" stroke-width="3"/><path d="M62 119h26" stroke="#164e63" stroke-width="3"/><path d="M75 106a13 13 0 0 1 0 26" fill="#fef08a"/></g>
+      </svg>
+      <button id="gachaButton" class="primary" onclick="drawGacha()">🎰 ガチャを引く</button>
     </div>
     <div id="buildHintBanner" style="display:none;" class="pixel-box"></div>
     <div id="buildGrid" class="build-grid"></div>
@@ -647,6 +675,21 @@ async function selectBuild(parentId) {
   renderPlayAll();
 }
 
+async function drawGacha() {
+  if (state.gacha_count >= 10 || window.gachaBusy) return;
+  window.gachaBusy = true;
+  const machine = document.getElementById("gachaMachine");
+  const button = document.getElementById("gachaButton");
+  machine.classList.add("spinning"); button.disabled = true; button.textContent = "抽選中…";
+  await new Promise(resolve => setTimeout(resolve, 1050));
+  state = await apiPost("/api/step", { action: "gacha_draw" });
+  machine.classList.remove("spinning"); window.gachaBusy = false;
+  button.disabled = state.gacha_count >= 10;
+  button.textContent = button.disabled ? "上限10回" : "🎰 ガチャを引く";
+  renderBuildCards();
+  const newest = document.querySelector("#buildGrid .gacha-card:last-child");
+  if (newest) newest.classList.add("gacha-reveal");
+}
 async function doStep(action) {
   if (!state || state.done || !state.parent_chosen || !state.legal_actions.includes(action)) return;
   const prevStudents = state.students;
@@ -743,64 +786,56 @@ function spawnStepEffects(ev, prevS, prevG, prevM) {
 /* ==================== 画面2: 初期ビルドカード描画 ==================== */
 function renderBuildCards() {
   const grid = document.getElementById("buildGrid");
-  const opts = state.parent_options || [];
+  const opts = state.gacha_candidates || [];
+  const gachaButton = document.getElementById("gachaButton");
+  gachaButton.disabled = state.gacha_count >= 10 || !!window.gachaBusy;
+  gachaButton.textContent = state.gacha_count >= 10 ? "上限10回" : "🎰 ガチャを引く";
+  document.getElementById("gachaInfo").textContent = `回数 ${state.gacha_count}/10回 | 次回前借り ${state.next_gacha_cost === null ? "上限" : `+${state.next_gacha_cost}円`} | 前借り累計 ${state.advance_debt.toLocaleString()}円`;
   grid.innerHTML = opts.map(p => {
-    const hinted = buildHintedId === p.parent_id ? " hinted" : "";
-    const badges = [
-      p.is_honest ? `<span class="badge b-ok">真面目</span>` : `<span class="badge b-warn">不良</span>`,
-      p.has_kakomon ? `<span class="badge b-gold">過去問</span>` : "",
-      p.raised_hand ? `<span class="badge b-cyan">挙手済</span>` : "",
-    ].join("");
+    const studentsTone = p.students >= 25 ? "high" : p.students >= 12 ? "mid" : "low";
+    const gpaTone = p.gpa >= 2.2 ? "high" : p.gpa >= 1.2 ? "mid" : "low";
+    const moneyTone = p.money >= 22000 ? "high" : p.money >= 10000 ? "mid" : "low";
     return `
-      <button class="build-card${hinted}" onclick="selectBuild('${p.parent_id}')">
-        <canvas class="build-art" id="art_${p.parent_id}" width="220" height="120"></canvas>
+      <button class="build-card gacha-card" onclick="selectBuild('choose_${p.slot}')">
+        <div class="build-portrait"><canvas class="build-art" id="art_${p.slot}" width="220" height="180"></canvas></div>
         <div class="build-name">${p.label}</div>
-        <div>${badges}</div>
-        <div class="build-stats">
-          <div class="build-stat-pill">人数<b>${p.students}人</b></div>
-          <div class="build-stat-pill">GPA<b>${p.gpa.toFixed(2)}</b></div>
-          <div class="build-stat-pill">資金<b>${formatYen(p.money)}</b></div>
-        </div>
-        <div class="build-desc">${p.summary}</div>
+        <ul class="build-stats">
+          <li class="${studentsTone}"><span>👥 仲間</span><b>${p.students}人</b></li>
+          <li class="${gpaTone}"><span>📚 GPA</span><b>${p.gpa.toFixed(2)}</b></li>
+          <li class="${moneyTone}"><span>💰 資金</span><b>${formatYen(p.money)}</b></li>
+          <li class="${p.is_honest ? "high" : "low"}"><span>🎭 態度</span><b>${p.is_honest ? "真面目" : "不良"}</b></li>
+        </ul>
+        <div class="build-tags">${p.has_kakomon ? '<span class="badge b-gold">📖 過去問あり</span>' : '<span class="badge b-off">過去問なし</span>'}${p.raised_hand ? '<span class="badge b-cyan">✋ 挙手済</span>' : ""}</div>
       </button>
     `;
   }).join("");
 
   opts.forEach(p => {
-    const c = document.getElementById("art_" + p.parent_id);
+    const c = document.getElementById("art_" + p.slot);
     if (c) drawBuildPortrait(c.getContext("2d"), p);
   });
 }
 
 function drawBuildPortrait(c2, p) {
   c2.imageSmoothingEnabled = false;
-  c2.fillStyle = "#090c18";
-  c2.fillRect(0, 0, 220, 120);
-  // 背景の雰囲気グリッド
-  c2.fillStyle = "#161d38";
-  for (let x = 0; x < 220; x += 16) c2.fillRect(x, 0, 1, 120);
-  for (let y = 0; y < 120; y += 16) c2.fillRect(0, y, 220, 1);
-
-  // 左側：仲間のミニキャラ列（人数を直感表現）
-  const minis = Math.min(12, Math.max(2, Math.round(p.students / 2.2)));
-  for (let i = 0; i < minis; i++) {
-    const mx = 18 + (i % 4) * 16;
-    const my = 78 + Math.floor(i / 4) * 13;
-    drawMiniPixelChar(c2, mx, my, p.is_honest, 1.3);
-  }
-
-  // 中央：主人公アイコン（真面目/不良）
-  drawHeroSprite(c2, 118, 66, p.is_honest, p.raised_hand, p.gpa, 3.0);
-
-  // 右側：お金山＆本/アイテム
-  drawMoneyPile(c2, 178, 92, p.money, 1.2);
-  drawBookStack(c2, 178, 44, p.gpa);
+  const bg = c2.createLinearGradient(0, 0, 220, 180);
+  bg.addColorStop(0, p.is_honest ? "#164e63" : "#7f1d1d");
+  bg.addColorStop(1, "#111827");
+  c2.fillStyle = bg; c2.fillRect(0, 0, 220, 180);
+  c2.fillStyle = "rgba(255,255,255,.07)";
+  for (let x = 0; x < 220; x += 18) c2.fillRect(x, 0, 1, 180);
+  for (let y = 0; y < 180; y += 18) c2.fillRect(0, y, 220, 1);
+  drawHeroSprite(c2, 110, 94, p.is_honest, p.raised_hand, p.gpa, 5.2);
+  drawMiniPixelChar(c2, 38, 157, p.is_honest, 2.4);
+  drawMiniPixelChar(c2, 62, 160, p.is_honest, 2.4);
+  drawMiniPixelChar(c2, 158, 160, p.is_honest, 2.4);
+  drawMiniPixelChar(c2, 182, 157, p.is_honest, 2.4);
   if (p.has_kakomon) {
     c2.fillStyle = "#fde047";
-    c2.fillRect(142, 22, 18, 22);
+    c2.fillRect(177, 18, 24, 30);
     c2.fillStyle = "#78350f";
-    c2.font = "bold 11px monospace";
-    c2.fillText("過", 145, 37);
+    c2.font = "bold 15px monospace";
+    c2.fillText("過", 182, 39);
   }
 }
 
@@ -945,6 +980,7 @@ function renderPlayAll() {
 
   const flags = [
     `<span class="badge b-gold">親: ${state.oyagacha_rank}</span>`,
+    `<span class="badge b-cyan">ガチャ ${state.gacha_count}/10回 / 次 ${state.next_gacha_cost === null ? "上限" : `+${state.next_gacha_cost}円`} / 前借り ${state.advance_debt.toLocaleString()}円</span>`,
     `<span class="badge ${state.is_honest ? 'b-ok' : 'b-warn'}">態度: ${state.is_honest ? '真面目' : '不良'}</span>`,
     `<span class="badge ${state.has_kakomon ? 'b-gold' : 'b-off'}">過去問: ${state.has_kakomon ? '所持' : 'なし'}</span>`,
     `<span class="badge ${state.raised_hand ? 'b-cyan' : 'b-off'}">挙手: ${state.raised_hand ? '準備OK' : '通常'}</span>`,
@@ -1316,7 +1352,7 @@ function renderResultScreen() {
   const cells = [
     { label: "仲間人数", val: `${state.students}人`, rank: r.students },
     { label: "GPA (0〜4)", val: `${state.gpa.toFixed(2)} [${state.gpa_grade}]`, rank: r.gpa },
-    { label: "所持金", val: formatYen(state.money), rank: r.money },
+    { label: "精算後資金", val: formatYen(state.settlement_money), rank: r.money },
     { label: "総合評価", val: `${Math.round(state.score)}点`, rank: r.total },
   ];
   document.getElementById("rankGrid").innerHTML = cells.map(c => `
@@ -1330,6 +1366,8 @@ function renderResultScreen() {
   `).join("");
 
   document.getElementById("resultStatsSummary").innerHTML =
+    `<div><b>前借り精算:</b> ${formatYen(state.money)} − ${formatYen(state.advance_debt)} = ${formatYen(state.settlement_money)}</div>` +
+    `<div><b>親ガチャ:</b> ${state.gacha_count}回 / 採用親 ${state.oyagacha_rank}</div>` +
     `<div><b>基礎積 (人数×GPA):</b> ${Math.round(state.students * state.gpa)}点</div>` +
     `<div><b>道中ボーナス合計:</b> ${state.bonus_total >= 0 ? "+" : ""}${state.bonus_total}点</div>` +
     `<div><b>卒研発表ボーナス:</b> ${state.thesis_bonus >= 0 ? "+" : ""}${state.thesis_bonus}点</div>` +

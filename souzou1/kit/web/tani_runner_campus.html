@@ -196,6 +196,8 @@
   .parent-modal {
     width: 100%;
     max-width: 960px;
+    max-height: calc(100% - 12px);
+    overflow-y: auto;
     padding: 14px 16px;
   }
   .parent-modal h2 {
@@ -210,9 +212,27 @@
   }
   .parent-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
   }
+  @media (max-width:760px) { .parent-cards { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media (max-width:520px) { .parent-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .gacha-machine { position:relative; width:min(384px,86vw); margin:2px auto 8px; transform-origin:50% 90%; }
+  .gacha-machine svg { width:100%; display:block; }
+  .gacha-machine.spinning { animation: machine-wobble .12s linear infinite; }
+  .gacha-machine.spinning::after { content:""; position:absolute; left:50%; bottom:4%; width:42px; height:54px; border:3px solid white; border-radius:50%; background:linear-gradient(90deg,#22d3ee 0 48%,#fef08a 49% 100%); box-shadow:0 0 22px #fff; animation:capsule-launch .9s cubic-bezier(.2,.8,.25,1) forwards; }
+  .gacha-ball { transform-origin:64px 106px; }
+  .gacha-machine.spinning .gacha-ball { animation: capsule-spin .22s linear infinite; }
+  @keyframes machine-wobble { 0%,100%{transform:rotate(-3deg)} 50%{transform:rotate(3deg)} }
+  @keyframes capsule-spin { to { transform:rotate(360deg) translateX(4px); } }
+  @keyframes capsule-launch { 0%{transform:translate(-50%,0) scale(.45) rotate(0);opacity:0} 18%{opacity:1} 75%{transform:translate(-50%,-230px) scale(1.5) rotate(540deg);opacity:1} 100%{transform:translate(-50%,-300px) scale(.15) rotate(900deg);opacity:0} }
+  #gachaButton { position:absolute; z-index:4; left:50%; top:50%; transform:translate(-50%,-50%); min-width:180px; padding:12px 16px; border:3px solid #fff1f2; border-radius:999px; background:linear-gradient(#ef4444,#991b1b); color:#fff; font-size:18px; text-shadow:0 2px #7f1d1d; box-shadow:0 5px 0 #7f1d1d,0 0 22px #fecaca; }
+  #gachaButton:hover:not(:disabled) { transform:translate(-50%,-54%); background:linear-gradient(#f87171,#b91c1c); }
+  #gachaButton:active:not(:disabled) { transform:translate(-50%,-48%); }
+  #gachaButton:disabled { transform:translate(-50%,-50%); }
+  .p-card.gacha-card { aspect-ratio:3/4; min-height:0; overflow:hidden; padding:0; gap:0; }
+  .p-card.gacha-card.gacha-reveal { transform-origin:50% 100%; animation:card-open .65s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes card-open { 0%{transform:perspective(700px) rotateX(-88deg) scale(.35);opacity:0} 65%{transform:perspective(700px) rotateX(8deg) scale(1.06);opacity:1} 100%{transform:perspective(700px) rotateX(0) scale(1);opacity:1} }
   .p-card {
     background: #fffdf5;
     color: #1e2436;
@@ -226,23 +246,25 @@
     box-shadow: 0 3px 0 #92400e;
   }
   .p-card:hover { background: #fef9c3; }
-  .p-card-top {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .p-card canvas {
-    width: 36px;
-    height: 36px;
+  .p-card canvas.p-icon {
+    width: 100%;
+    height: 47%;
+    min-height: 110px;
     image-rendering: pixelated;
-    background: #e0f2fe;
-    border: 2px solid #94a3b8;
-    border-radius: 4px;
-    flex-shrink: 0;
+    background: linear-gradient(140deg,#164e63,#0f172a);
+    border: 0;
+    border-bottom: 2px solid #94a3b8;
   }
-  .p-name { font-size: 12px; font-weight: bold; color: #9e3324; }
-  .p-nums { font-size: 11px; font-weight: bold; color: #0369a1; }
-  .p-desc { font-size: 10px; color: #475569; font-weight: normal; line-height: 1.35; }
+  .p-name { padding:5px 7px 2px; font-size: 13px; font-weight: bold; color: #9e3324; line-height:1.2; }
+  .p-stats { list-style:none; display:grid; gap:3px; margin:2px 7px 7px; padding:0; font-size:11px; }
+  .p-stats li { display:flex; justify-content:space-between; gap:3px; padding:3px 5px; border-radius:4px; background:#f1f5f9; border-left:4px solid var(--stat-color,#64748b); }
+  .p-stats b { color:var(--stat-color,#1e293b); }
+  .p-stats .high { --stat-color:#15803d; }
+  .p-stats .mid { --stat-color:#a16207; }
+  .p-stats .low { --stat-color:#be123c; }
+  .p-tags { display:flex; flex-wrap:wrap; gap:3px; margin:0 7px 7px; font-size:10px; font-weight:bold; }
+  .p-tags span { padding:2px 4px; border-radius:4px; background:#e2e8f0; color:#475569; }
+  .p-tags .on { background:#fef08a; color:#713f12; }
 
   .result-modal {
     width: 100%;
@@ -356,8 +378,15 @@
     <!-- Step 0: 親選択ウィンドウ -->
     <div class="overlay hidden" id="parentOverlay">
       <div class="retro-win-dark parent-modal">
-        <h2>赤レンガ校舎の前でスタート準備！ 初期ビルドを選ぼう</h2>
-        <p>前方の並木道に見えている Step 1・Step 2 を確認して、どのタイプで黒髪キャンパスを駆け抜けるか決めてください。</p>
+        <h2>赤レンガ校舎の前で親ガチャ！</h2>
+        <p id="gachaInfo">1回目無料。候補を複数回引き、採用する親を選びます。</p>
+        <div class="gacha-machine" id="gachaMachine" aria-label="親ガチャマシン"><svg viewBox="0 0 128 128" role="img" aria-label="カプセル入りガチャ機">
+          <rect x="20" y="7" width="88" height="103" rx="11" fill="#dc2626" stroke="#fecaca" stroke-width="4"/><circle cx="64" cy="42" r="32" fill="#bfdbfe" fill-opacity=".34" stroke="#eff6ff" stroke-opacity=".95" stroke-width="4"/><ellipse cx="64" cy="42" rx="23" ry="26" fill="#fff" fill-opacity=".10" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+          <circle cx="47" cy="34" r="11" fill="#fb7185"/><circle cx="77" cy="32" r="10" fill="#38bdf8"/><circle cx="64" cy="53" r="11" fill="#facc15"/>
+          <path d="M30 76h68v18H30z" fill="#991b1b" stroke="#fecaca" stroke-width="3"/><circle cx="87" cy="85" r="6" fill="#fde047" stroke="#fff" stroke-width="2"/>
+          <path d="M38 110h52l8 12H30z" fill="#7f1d1d" stroke="#fecaca" stroke-width="3"/>
+          <g class="gacha-ball"><circle cx="64" cy="106" r="11" fill="#22d3ee" stroke="#fff" stroke-width="3"/><path d="M53 106h22" stroke="#164e63" stroke-width="3"/><path d="M64 95a11 11 0 0 1 0 22" fill="#fef08a"/></g>
+        </svg><button id="gachaButton" onclick="drawGacha()">🎰 ガチャを引く</button></div>
         <div class="parent-cards" id="parentCards"></div>
       </div>
     </div>
@@ -1253,31 +1282,40 @@ function renderFrame() {
 /* ==================== UI 更新 ==================== */
 function renderParentCards() {
   const box = document.getElementById("parentCards");
-  const opts = state.parent_options || [];
-  box.innerHTML = opts.map(p => `
-    <button class="p-card" onclick="chooseParent('${p.parent_id}')">
-      <div class="p-card-top">
-        <canvas id="pc_${p.parent_id}" width="32" height="32"></canvas>
-        <div>
-          <div class="p-name">${p.label}</div>
-          <div class="p-nums">人${p.students} / GPA${p.gpa.toFixed(2)} / ${p.money.toLocaleString()}円</div>
-        </div>
-      </div>
-      <div class="p-desc">${p.summary}</div>
+  const opts = state.gacha_candidates || [];
+  box.innerHTML = (state.gacha_candidates || []).map(p => `
+    <button class="p-card gacha-card" onclick="chooseParent('choose_${p.slot}')">
+      <canvas class="p-icon" id="pc_${p.slot}" width="180" height="170"></canvas>
+      <div class="p-name">${p.label}</div>
+      <ul class="p-stats">
+        <li class="${p.students >= 25 ? "high" : p.students >= 12 ? "mid" : "low"}"><span>👥 仲間</span><b>${p.students}人</b></li>
+        <li class="${p.gpa >= 2.2 ? "high" : p.gpa >= 1.2 ? "mid" : "low"}"><span>📚 GPA</span><b>${p.gpa.toFixed(2)}</b></li>
+        <li class="${p.money >= 22000 ? "high" : p.money >= 10000 ? "mid" : "low"}"><span>💰 資金</span><b>${p.money.toLocaleString()}円</b></li>
+        <li class="${p.is_honest ? "high" : "low"}"><span>🎭 態度</span><b>${p.is_honest ? "真面目" : "不良"}</b></li>
+      </ul>
+      <div class="p-tags"><span class="${p.has_kakomon ? "on" : ""}">📖 過去問 ${p.has_kakomon ? "あり" : "なし"}</span><span class="${p.raised_hand ? "on" : ""}">✋ 挙手 ${p.raised_hand ? "済" : "未"}</span></div>
     </button>
   `).join("");
+  document.getElementById("gachaInfo").textContent = `回数 ${state.gacha_count}/10回 | 次回前借り ${state.next_gacha_cost === null ? "上限" : `+${state.next_gacha_cost}円`} | 前借り累計 ${state.advance_debt.toLocaleString()}円`;
 
   opts.forEach(p => {
-    const c = document.getElementById("pc_" + p.parent_id);
+    const c = document.getElementById("pc_" + p.slot);
     if (!c) return;
     const c2 = c.getContext("2d");
     c2.imageSmoothingEnabled = false;
-    drawCuteStudent(c2, 16, 4, 2, p.is_honest, p.raised_hand, p.has_kakomon, 0, p.gpa);
+    c2.fillStyle = p.is_honest ? "#164e63" : "#7f1d1d";
+    c2.fillRect(0, 0, c.width, c.height);
+    c2.fillStyle = "rgba(255,255,255,.08)";
+    c2.beginPath(); c2.arc(90, 78, 62, 0, Math.PI * 2); c2.fill();
+    drawCuteStudent(c2, 90, 14, 6, p.is_honest, p.raised_hand, p.has_kakomon, 0, p.gpa);
   });
 }
 
 function updateUI() {
   if (!state) return;
+  const gachaButton = document.getElementById("gachaButton");
+  gachaButton.disabled = state.gacha_count >= 10 || !!window.gachaBusy;
+  gachaButton.textContent = state.gacha_count >= 10 ? "上限10回" : "🎰 ガチャを引く";
   document.getElementById("stStep").textContent = `${state.step}/10`;
   document.getElementById("stStu").textContent = state.parent_chosen ? `${state.students}人` : "-";
   document.getElementById("stGpa").textContent = state.parent_chosen
@@ -1308,7 +1346,9 @@ function updateUI() {
   } else if (state.last_event) {
     const ev = state.last_event;
     const ripple = state.last_ripple ? ` <span class="sub">★${state.last_ripple}</span>` : "";
-    msg.innerHTML = `<span class="sub">Step ${ev.step} [${ev.name}]</span> ${ev.note}${ripple}`;
+    msg.innerHTML = `<span class="sub">親 ${state.oyagacha_rank} / ガチャ${state.gacha_count}回 / 前借り ${state.advance_debt.toLocaleString()}円 | Step ${ev.step} [${ev.name}]</span> ${ev.note}${ripple}`;
+  } else if (state.parent_chosen) {
+    msg.textContent = `親 ${state.oyagacha_rank} / ガチャ${state.gacha_count}/10回 / 次回 ${state.next_gacha_cost === null ? "上限" : `+${state.next_gacha_cost}円`} / 前借り累計 ${state.advance_debt.toLocaleString()}円`;
   }
 
   const legal = new Set(state.legal_actions || []);
@@ -1354,7 +1394,7 @@ function updateUI() {
     document.getElementById("rankGrid").innerHTML = [
       ["仲間人数", r.students || "-", `${state.students}人`],
       ["GPA", r.gpa || "-", state.gpa.toFixed(2)],
-      ["お金", r.money || "-", `${state.money.toLocaleString()}円`],
+      ["精算後資金", r.money || "-", `${state.money.toLocaleString()} − ${state.advance_debt.toLocaleString()} = ${state.settlement_money.toLocaleString()}円`],
       ["総合ランク", r.total || "-", `${Math.round(state.score)}点`],
     ].map(([lbl, rv, sub]) => `
       <div class="rank-cell">
@@ -1382,7 +1422,19 @@ async function chooseParent(pid) {
   hopTimer = 14;
   updateUI();
 }
-
+async function drawGacha() {
+  if (state.gacha_count >= 10 || window.gachaBusy) return;
+  window.gachaBusy = true;
+  const machine = document.getElementById("gachaMachine"), button = document.getElementById("gachaButton");
+  machine.classList.add("spinning"); button.disabled = true; button.textContent = "抽選中…";
+  await new Promise(resolve => setTimeout(resolve, 1050));
+  state = await apiPost("/api/step", { action: "gacha_draw" });
+  machine.classList.remove("spinning"); window.gachaBusy = false;
+  button.disabled = state.gacha_count >= 10; button.textContent = button.disabled ? "上限10回" : "🎰 ガチャを引く";
+  updateUI();
+  const newest = document.querySelector("#parentCards .gacha-card:last-child");
+  if (newest) newest.classList.add("gacha-reveal");
+}
 async function moveStep(action) {
   if (!state || state.done || !state.parent_chosen) return;
   if (!(state.legal_actions || []).includes(action)) return;

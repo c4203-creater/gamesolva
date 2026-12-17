@@ -21,6 +21,7 @@ N_LANES = 3
 MAX_GPA = 4.0
 ACTIONS = ("left", "stay", "right")
 ACTION_DELTA = {"left": -1, "stay": 0, "right": 1}
+GACHA_COSTS = (0, 30, 70, 120, 180, 250, 330, 420, 520, 630)
 
 
 class ParentSpec(NamedTuple):
@@ -301,6 +302,15 @@ def gpa_stage_info(gpa: float) -> Tuple[int, str]:
 class Game(GameBase):
     def reset(self, seed: int) -> None:
         super().reset(seed)
+        # ガチャの乱数消費がコース生成に影響しないよう独立させる。
+        import random
+        self.seed = seed
+        self.course_rng = self.rng
+        self.gacha_rng = random.Random((seed ^ 0x5A17C0DE) & 0xFFFFFFFF)
+        self.rng = self.course_rng
+        self.gacha_count = 0
+        self.advance_debt = 0
+        self.gacha_candidates: List[str] = []
         self.parent_chosen: bool = False
         self.oyagacha_rank: str = "未選択"
         self.step_idx: int = 0
@@ -672,6 +682,16 @@ class Game(GameBase):
                 }
                 for p in PARENTS.values()
             ],
+            "gacha_count": self.gacha_count,
+            "next_gacha_cost": GACHA_COSTS[self.gacha_count] if self.gacha_count < 10 else None,
+            "advance_debt": self.advance_debt,
+            "gacha_candidates": [
+                {"slot": i, "parent_id": pid, "label": PARENTS[pid].label,
+                 "students": PARENTS[pid].students, "gpa": PARENTS[pid].gpa,
+                 "money": PARENTS[pid].money, "summary": PARENTS[pid].summary}
+                for i, pid in enumerate(self.gacha_candidates)
+            ],
+            "settlement_money": self.money - self.advance_debt if self.done() else None,
             "students": self.students,
             "gpa": self.gpa,
             "gpa_stage": gpa_stage,
@@ -703,7 +723,10 @@ class Game(GameBase):
         if self.done():
             return []
         if not self.parent_chosen:
-            return list(PARENTS.keys())
+            if not self.gacha_candidates:
+                return ["gacha_draw"]
+            choices = [f"choose_{i}" for i in range(len(self.gacha_candidates))]
+            return choices + (["gacha_draw"] if self.gacha_count < 10 else [])
         next_row = self.visible_rows[0]
         actions: List[str] = []
         for act_name in ACTIONS:
@@ -718,9 +741,23 @@ class Game(GameBase):
 
     def step(self, action: str) -> None:
         if not self.parent_chosen:
-            if action not in PARENTS:
-                raise ValueError(f"Invalid parent choice: {action}")
-            pspec = PARENTS[action]
+            if action == "gacha_draw":
+                if self.gacha_count >= 10:
+                    raise ValueError("親ガチャは最大10回です")
+                cost = GACHA_COSTS[self.gacha_count]
+                self.advance_debt += cost
+                self.gacha_count += 1
+                self.gacha_candidates.append(self.gacha_rng.choice(list(PARENTS)))
+                self.history.append(f"親ガチャ {self.gacha_count}回目: {PARENTS[self.gacha_candidates[-1]].label} (前借り +{cost}円 / 累計 {self.advance_debt}円)")
+                return
+            if not action.startswith("choose_"):
+                raise ValueError(f"Invalid gacha action: {action}")
+            try:
+                slot = int(action[7:])
+                parent_id = self.gacha_candidates[slot]
+            except (ValueError, IndexError):
+                raise ValueError(f"Invalid gacha choice: {action}")
+            pspec = PARENTS[parent_id]
             self.parent_chosen = True
             self.oyagacha_rank = pspec.label
             self.students = pspec.students
@@ -729,7 +766,7 @@ class Game(GameBase):
             self.has_kakomon = pspec.has_kakomon
             self.is_honest = pspec.is_honest
             self.raised_hand = pspec.raised_hand
-            self.history.append(f"親選択 [{pspec.label}] {pspec.summary}")
+            self.history.append(f"親ガチャ採用 [{pspec.label}] 前借り累計 {self.advance_debt:,}円: {pspec.summary}")
             self.last_event = {
                 "step": 0,
                 "lane": self.lane,
@@ -994,6 +1031,11 @@ class Game(GameBase):
         raise ValueError(f"Unknown tile_id: {tile_id}")
 
     def score(self) -> float:
+        if self.done() and self.money - self.advance_debt < 0:
+            penalty = max(0, -(self.money - self.advance_debt)) // 100
+            return float(max(0, (compute_gameover_score(self.step_idx, self.bonus_total)
+                                 if self.gameover_reason else compute_clear_score(
+                                     self.students, self.gpa, self.bonus_total, self.thesis_bonus)) - penalty))
         if self.gameover_reason is not None:
             return compute_gameover_score(self.step_idx, self.bonus_total)
         if self.cleared:
@@ -1007,19 +1049,24 @@ class Game(GameBase):
         return self.cleared or self.gameover_reason is not None
 
     def ranks(self) -> Dict[str, str]:
+        settled_money = self.money - self.advance_debt
         if self.gameover_reason is not None:
-            return {
+            result = {
                 "students": "留年・退学",
                 "gpa": "留年・退学",
                 "money": "留年・退学",
                 "total": "留年・退学",
             }
-        return {
+            if settled_money < 0: result["money"] = "借金・赤字"
+            return result
+        result = {
             "students": _rank_from_thresholds(self.students, (45, 30, 18, 10)),
             "gpa": _rank_from_thresholds(self.gpa, (3.0, 2.2, 1.5, 0.8)),
-            "money": _rank_from_thresholds(self.money, (32000, 22000, 14000, 7000)),
+            "money": _rank_from_thresholds(settled_money, (32000, 22000, 14000, 7000)),
             "total": _rank_from_thresholds(self.score(), (320, 240, 170, 110)),
         }
+        if settled_money < 0: result["money"] = "借金・赤字"
+        return result
 
     def render(self) -> str:
         lane_names = ("左(0)", "中(1)", "右(2)")
@@ -1052,13 +1099,18 @@ class Game(GameBase):
                 lines.append(
                     f" 4軸ランク => 人数:{r['students']} | GPA:{r['gpa']} | お金:{r['money']} | 総合:{r['total']}"
                 )
+            settled = self.money - self.advance_debt
+            lines.append(f" 親ガチャ精算: {self.money:,}円 − 前借り {self.advance_debt:,}円 = 精算後 {settled:,}円")
             lines.append("================================================================")
             return "\n".join(lines)
 
         if not self.parent_chosen:
-            lines.append(" 【親選択フェーズ】以下の5つの初期ビルドから開始親を選んでください:")
-            for p in PARENTS.values():
-                lines.append(f"  - {p.parent_id}: {p.label} | {p.summary}")
+            next_cost = f"+{GACHA_COSTS[self.gacha_count]}円" if self.gacha_count < 10 else "上限"
+            lines.append(f" 【親ガチャ】回数:{self.gacha_count}/10 / 次回前借り:{next_cost} / 累計:{self.advance_debt:,}円")
+            for i, parent_id in enumerate(self.gacha_candidates):
+                p = PARENTS[parent_id]
+                lines.append(f"  - choose_{i}: {p.label} | {p.summary}")
+            lines.append("  - gacha_draw: ガチャを引く")
             lines.append("----------------------------------------------------------------")
 
         for offset, row in enumerate(self.visible_rows):
