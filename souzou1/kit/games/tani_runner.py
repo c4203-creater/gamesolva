@@ -3,25 +3,37 @@
 詳細仕様:
 - 開始時: 同じseedで先2ステップ(Step 1, Step 2)を見た上で、5種類の「親（初期ビルド）」から1つを選択する。
 - 全ランク横並び個性型: SSR〜Nは基礎値の優劣ではなく尖った長所と弱点のトレードオフを持つ。
-- ステップ: 0 (スタート, lane=1) から 10 (卒研発表) までの全10移動ターン。
+- ステップ: 0 (スタート, lane=1) から 20 (卒研発表) までの全20移動ターン。
 - 行動: 親選択時は 5種類の親ID / 移動時は "left" / "stay" / "right"（レーン端および資金不足の有料マスは選択不可）。
 - 視界制限: 観測できるのは先2ステップ (t+1, t+2) のみ。t+3 以降は非公開。
 - 選択連動マップ:
   1) 連鎖変化(Ripple): t+1 の選択が、見えている t+2 のマスを確定的に変化させる。
   2) ルート傾向(Route): 行動・先生の選択で研究/人脈/実利ルートが育ち、t+3以降の出現傾向が変化する。
 - ゲームオーバー条件: students <= 0 / gpa <= 0.0 / money < 0 のいずれか。
-- 10ステップ目: 左(共同=人数重視) / 中(理論=GPA重視) / 右(実装=資金重視)。
+- 20ステップ目: 左(共同=人数重視) / 中(理論=GPA重視) / 右(実装=資金重視)。
 """
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from api import GameBase
 
-TOTAL_STEPS = 10
+TOTAL_STEPS = 20
 N_LANES = 3
+TURN_EVENT_CHANCE = 0.15
+TURN_RANDOM_EVENTS: Tuple[Dict[str, object], ...] = (
+    {"event_id": "campus_festival", "name": "学園祭の集客", "students": 3, "money": -600, "summary": "学生+3人・資金-600円"},
+    {"event_id": "exam_stress", "name": "試験前の緊張", "gpa": -0.10, "bonus": -5, "summary": "GPA-0.10・ボーナス-5"},
+    {"event_id": "scholarship", "name": "臨時奨学金", "money": 1200, "summary": "資金+1,200円"},
+    {"event_id": "volunteer", "name": "地域ボランティア", "students": 1, "gpa": 0.05, "money": -300, "summary": "学生+1人・GPA+0.05・資金-300円"},
+)
 MAX_GPA = 4.0
 ACTIONS = ("left", "stay", "right")
 ACTION_DELTA = {"left": -1, "stay": 0, "right": 1}
 GACHA_COSTS = (0, 30, 70, 120, 180, 250, 330, 420, 520, 630)
+
+
+def maintenance_cost_for_students(students: int) -> int:
+    """学生1人あたり50円として、1ターン分の維持費を返す。"""
+    return max(0, students) * 50
 
 
 class ParentSpec(NamedTuple):
@@ -93,6 +105,16 @@ PARENTS: Dict[str, ParentSpec] = {
         False,
         "人数15・GPA1.35・資金12,000円・真面目（少人数・境界どちらも対応できる標準型）",
     ),
+}
+
+# 効果は親を選んだ後の各ゲームターン終了時に適用。重複取得は残り5ターンへ更新し、
+# 同じ効果を重ねて強化しない。異なる効果が同じ能力値に作用する場合は加算する。
+PARENT_LONG_EFFECTS: Dict[str, Dict[str, object]] = {
+    "parent_ssr": {"effect_id": "capital_support", "name": "財閥の資金援助", "summary": "毎ターン資金+1,000円", "money": 1000, "duration": 5},
+    "parent_sr": {"effect_id": "study_support", "name": "特待生の研究支援", "summary": "毎ターンGPA+0.08", "gpa": 0.08, "duration": 5},
+    "parent_youkya": {"effect_id": "social_network", "name": "人脈からの紹介", "summary": "毎ターン学生+2人", "students": 2, "duration": 5},
+    "parent_gariben": {"effect_id": "study_habit", "name": "勉強習慣の定着", "summary": "毎ターンGPA+0.05・ボーナス+8", "gpa": 0.05, "bonus": 8, "duration": 5},
+    "parent_n": {"effect_id": "saving_habit", "name": "堅実な仕送り", "summary": "毎ターン資金+400円", "money": 400, "duration": 5},
 }
 
 ROUTE_LABELS: Dict[str, str] = {
@@ -233,28 +255,44 @@ PRESENTATIONS: Dict[str, TileSpec] = {
         "pres_left",
         "共同発表(人数重視)",
         "pres",
-        "人数>=25で+80(未満-30) + 人数×2",
+        "発表合格: 人数15人以上・GPA1.5以上・精算後資金7,000円以上の3条件中2つ以上。発表点: 人数>=25で+80(未満-30) + 人数×2",
     ),
     "pres_center": TileSpec(
         "pres_center",
         "理論発表(GPA重視)",
         "pres",
-        "GPA>=1.5で+80(未満-30) + round(GPA×45)",
+        "発表合格: 人数15人以上・GPA1.5以上・精算後資金7,000円以上の3条件中2つ以上。発表点: GPA>=1.5で+80(未満-30) + round(GPA×45)",
     ),
     "pres_right": TileSpec(
         "pres_right",
         "実装発表(資金重視)",
         "pres",
-        "お金>=12,000円で+80(未満-30) + お金//200",
+        "発表合格: 人数15人以上・GPA1.5以上・精算後資金7,000円以上の3条件中2つ以上。発表点: お金>=12,000円で+80(未満-30) + お金//200",
     ),
 }
 
 ALL_TILES: Dict[str, TileSpec] = {**PROFESSORS, **EVENTS, **PRESENTATIONS}
 PRESENTATION_ROW = ["pres_left", "pres_center", "pres_right"]
 
+THESIS_MIN_STUDENTS = 15
+THESIS_MIN_GPA = 1.5
+THESIS_MIN_SETTLED_MONEY = 7000
+THESIS_PASS_BONUS = 80
+THESIS_FAIL_PENALTY = -80
+
+
+def evaluate_thesis_conditions(students: int, gpa: float, settled_money: int) -> Tuple[Dict[str, bool], bool]:
+    """3条件中2つ以上を卒研発表の合格基準とする。"""
+    conditions = {
+        "students": students >= THESIS_MIN_STUDENTS,
+        "gpa": gpa >= THESIS_MIN_GPA,
+        "money": settled_money >= THESIS_MIN_SETTLED_MONEY,
+    }
+    return conditions, sum(conditions.values()) >= 2
+
 
 def compute_thesis_bonus(lane: int, students: int, gpa: float, money: int) -> int:
-    """10ステップ目「卒研発表」のボーナス点を計算する。"""
+    """最終ステップ「卒研発表」のボーナス点を計算する。"""
     if lane == 0:
         base = 80 if students >= 25 else -30
         return base + students * 2
@@ -307,22 +345,28 @@ class Game(GameBase):
         self.seed = seed
         self.course_rng = self.rng
         self.gacha_rng = random.Random((seed ^ 0x5A17C0DE) & 0xFFFFFFFF)
+        self.event_rng = random.Random((seed ^ 0x2D91B7A3) & 0xFFFFFFFF)
         self.rng = self.course_rng
         self.gacha_count = 0
         self.advance_debt = 0
         self.gacha_candidates: List[str] = []
         self.parent_chosen: bool = False
+        self.active_parent_effects: List[Dict[str, object]] = []
         self.oyagacha_rank: str = "未選択"
         self.step_idx: int = 0
         self.lane: int = 1  # 初期位置: 中央 (1)
         self.students: int = 0
         self.gpa: float = 0.0
         self.money: int = 0
+        self.maintenance_cost: int = 0
+        self.maintenance_paid: int = 0
         self.has_kakomon: bool = False
         self.is_honest: bool = True
         self.raised_hand: bool = False
         self.bonus_total: int = 0
         self.thesis_bonus: int = 0
+        self.thesis_passed: Optional[bool] = None
+        self.thesis_conditions: Dict[str, bool] = {}
         self.gameover_reason: Optional[str] = None
         self.cleared: bool = False
         self.route_study: int = 0
@@ -333,12 +377,23 @@ class Game(GameBase):
         self.appeared_profs: List[str] = []
         self.history: List[str] = []
         self.last_event: Optional[Dict[str, object]] = None
+        self.pending_events: List[Dict[str, object]] = []
+        self.last_turn_random_event: Optional[Dict[str, object]] = None
+        self.next_delayed_event_id: int = 1
 
         # 視界制限: 先2ステップ (step 1 と step 2) のみ生成して公開
         self.visible_rows: List[List[str]] = [
             self._generate_row(1),
             self._generate_row(2),
         ]
+
+    def clone(self) -> "Game":
+        """先読み用コピーではイベント乱数の今後の列を隠す。"""
+        import random
+        clone = super().clone()
+        masked_seed = (self.seed ^ (0x2D91B7A3 + self.step_idx)) & 0xFFFFFFFF
+        clone.event_rng = random.Random(masked_seed)
+        return clone
 
     def current_route(self) -> str:
         """現在の選択履歴に基づく優勢ルートを返す。"""
@@ -468,8 +523,8 @@ class Game(GameBase):
             }
         elif route == "social":
             w = {
-                "evt_nomikai": 6.0,
-                "evt_daihen": 5.0,
+                "evt_nomikai": 2.0,
+                "evt_daihen": 2.0,
                 "evt_senpai": 4.0,
                 "evt_arbeit": 3.0,
                 "evt_library": 2.0,
@@ -484,24 +539,24 @@ class Game(GameBase):
                 "evt_library": 3.0,
                 "evt_hand": 2.0,
                 "evt_nomikai": 1.0,
-                "evt_daihen": 2.0,
+                "evt_daihen": 1.0,
             }
         else:
             w = {
                 "evt_library": 3.0,
                 "evt_senpai": 3.0,
-                "evt_nomikai": 3.0,
+                "evt_nomikai": 1.5,
                 "evt_arbeit": 3.0,
                 "evt_textbook": 3.0 if self.money >= 6000 else 1.0,
                 "evt_hand": 3.0,
-                "evt_daihen": 2.0,
+                "evt_daihen": 1.0,
             }
         if self.money < 6000:
             w["evt_arbeit"] += 3.0
         return w
 
     def _generate_row(self, target_step: int) -> List[str]:
-        """step 1..9 の1段（3レーン）を選択連動ルールで生成する。"""
+        """step 1..19 の1段（3レーン）を選択連動ルールで生成する。"""
         if target_step == TOTAL_STEPS:
             return list(PRESENTATION_ROW)
 
@@ -517,7 +572,7 @@ class Game(GameBase):
             self.appeared_profs.append(p_start)
             return tiles
 
-        # 序盤(Step 2..4)は先生1人+イベント2つ、後半(Step 5..9)は先生2人+イベント1つ
+        # 序盤(Step 2..4)は先生1人+イベント2つ、後半(Step 5..19)は先生2人+イベント1つ
         n_prof = 1 if target_step <= 4 else 2
         route = self.current_route()
 
@@ -679,6 +734,8 @@ class Game(GameBase):
                     "is_honest": p.is_honest,
                     "raised_hand": p.raised_hand,
                     "summary": p.summary,
+                    "long_effect": PARENT_LONG_EFFECTS[p.parent_id]["summary"],
+                    "long_effect_duration": PARENT_LONG_EFFECTS[p.parent_id]["duration"],
                 }
                 for p in PARENTS.values()
             ],
@@ -688,7 +745,11 @@ class Game(GameBase):
             "gacha_candidates": [
                 {"slot": i, "parent_id": pid, "label": PARENTS[pid].label,
                  "students": PARENTS[pid].students, "gpa": PARENTS[pid].gpa,
-                 "money": PARENTS[pid].money, "summary": PARENTS[pid].summary}
+                 "money": PARENTS[pid].money, "has_kakomon": PARENTS[pid].has_kakomon,
+                 "is_honest": PARENTS[pid].is_honest, "raised_hand": PARENTS[pid].raised_hand,
+                 "summary": PARENTS[pid].summary,
+                 "long_effect": PARENT_LONG_EFFECTS[pid]["summary"],
+                 "long_effect_duration": PARENT_LONG_EFFECTS[pid]["duration"]}
                 for i, pid in enumerate(self.gacha_candidates)
             ],
             "settlement_money": self.money - self.advance_debt if self.done() else None,
@@ -697,11 +758,16 @@ class Game(GameBase):
             "gpa_stage": gpa_stage,
             "gpa_grade": gpa_grade,
             "money": self.money,
+            "maintenance_cost": self.maintenance_cost,
+            "maintenance_paid": self.maintenance_paid,
             "has_kakomon": self.has_kakomon,
             "is_honest": self.is_honest,
             "raised_hand": self.raised_hand,
             "bonus_total": self.bonus_total,
             "thesis_bonus": self.thesis_bonus,
+            "thesis_passed": self.thesis_passed,
+            "thesis_conditions": dict(self.thesis_conditions),
+            "active_parent_effects": [dict(effect) for effect in self.active_parent_effects],
             "route_study": self.route_study,
             "route_social": self.route_social,
             "route_money": self.route_money,
@@ -714,6 +780,10 @@ class Game(GameBase):
             "gameover_reason": self.gameover_reason,
             "ranks": self.ranks() if self.done() else None,
             "last_event": self.last_event,
+            "pending_events": [dict(event) for event in self.pending_events],
+            "last_turn_random_event": dict(self.last_turn_random_event) if self.last_turn_random_event else None,
+            "turn_event_chance": TURN_EVENT_CHANCE,
+            "turn_random_event_options": [dict(event) for event in TURN_RANDOM_EVENTS],
             "visible_steps": list(self.visible_rows),
             "visible_details": visible_details,
             "future_masked": visible_map,
@@ -747,7 +817,9 @@ class Game(GameBase):
                 cost = GACHA_COSTS[self.gacha_count]
                 self.advance_debt += cost
                 self.gacha_count += 1
-                self.gacha_candidates.append(self.gacha_rng.choice(list(PARENTS)))
+                parent_ids = list(PARENTS)
+                parent_weights = [10.0 if pid == "parent_n" else 1.5 if pid in ("parent_youkya", "parent_gariben") else 3.0 if pid == "parent_sr" else 2.0 for pid in parent_ids]
+                self.gacha_candidates.append(self.gacha_rng.choices(parent_ids, weights=parent_weights, k=1)[0])
                 self.history.append(f"親ガチャ {self.gacha_count}回目: {PARENTS[self.gacha_candidates[-1]].label} (前借り +{cost}円 / 累計 {self.advance_debt}円)")
                 return
             if not action.startswith("choose_"):
@@ -766,14 +838,17 @@ class Game(GameBase):
             self.has_kakomon = pspec.has_kakomon
             self.is_honest = pspec.is_honest
             self.raised_hand = pspec.raised_hand
-            self.history.append(f"親ガチャ採用 [{pspec.label}] 前借り累計 {self.advance_debt:,}円: {pspec.summary}")
+            self._activate_parent_effect(parent_id)
+            parent_effect = PARENT_LONG_EFFECTS[parent_id]
+            effect_summary = f"継続効果: {parent_effect['summary']}（{parent_effect['duration']}ターン）"
+            self.history.append(f"親ガチャ採用 [{pspec.label}] 前借り累計 {self.advance_debt:,}円: {pspec.summary} / {effect_summary}")
             self.last_event = {
                 "step": 0,
                 "lane": self.lane,
                 "tile_id": pspec.parent_id,
                 "name": pspec.label,
                 "kind": "parent",
-                "note": pspec.summary,
+                "note": f"{pspec.summary} / {effect_summary}",
                 "delta_students": pspec.students,
                 "delta_gpa": pspec.gpa,
                 "delta_money": pspec.money,
@@ -781,6 +856,8 @@ class Game(GameBase):
             }
             return
 
+        self.maintenance_cost = 0
+        self.maintenance_paid = 0
         if action not in ACTION_DELTA:
             raise ValueError(f"Invalid action: {action}")
         next_lane = self.lane + ACTION_DELTA[action]
@@ -800,52 +877,120 @@ class Game(GameBase):
 
         self.lane = next_lane
         self.step_idx += 1
+        random_event_note = self._trigger_turn_random_event()
 
         if self.step_idx == TOTAL_STEPS:
-            self.thesis_bonus = compute_thesis_bonus(
+            delayed_notes = self._resolve_due_events()
+            delayed_note = " / ".join(delayed_notes)
+            if self.gameover_reason is not None:
+                self.visible_rows = []
+                note = "最終ステップで卒研発表"
+                if delayed_note:
+                    note += f" / {delayed_note}"
+                note += " / ゲームオーバーのため発表得点なし・維持費なし"
+                self.history.append(f"Step {self.step_idx} [{spec.name}] {note}")
+                self.last_event = {
+                    "step": self.step_idx,
+                    "lane": self.lane,
+                    "tile_id": tile_id,
+                    "name": spec.name,
+                    "kind": spec.kind,
+                    "note": note,
+                    "delta_students": self.students - prev_students,
+                    "delta_gpa": round(self.gpa - prev_gpa, 2),
+                    "delta_money": self.money - prev_money,
+                    "delta_bonus": self.bonus_total - prev_bonus,
+                }
+                return
+            long_effect_note = self._apply_parent_long_effects()
+            settled_money = self.money - self.advance_debt
+            self.thesis_conditions, self.thesis_passed = evaluate_thesis_conditions(
+                self.students, self.gpa, settled_money
+            )
+            lane_bonus = compute_thesis_bonus(
                 self.lane, self.students, self.gpa, self.money
             )
+            result_adjustment = THESIS_PASS_BONUS if self.thesis_passed else THESIS_FAIL_PENALTY
+            self.thesis_bonus = lane_bonus + result_adjustment
             self.cleared = True
             self.visible_rows = []
-            msg = f"Step 10 [{spec.name}] 発表ボーナス:{self.thesis_bonus:+d} -> 最終得点 {self.score():.0f}"
+            passed_count = sum(self.thesis_conditions.values())
+            condition_text = (
+                f"人数 {self.students}/{THESIS_MIN_STUDENTS}人:{'○' if self.thesis_conditions['students'] else '×'}、"
+                f"GPA {self.gpa:.2f}/{THESIS_MIN_GPA:.1f}:{'○' if self.thesis_conditions['gpa'] else '×'}、"
+                f"精算後資金 {settled_money:,}/{THESIS_MIN_SETTLED_MONEY:,}円:{'○' if self.thesis_conditions['money'] else '×'}"
+            )
+            verdict = f"卒研発表{'合格' if self.thesis_passed else '不合格'} ({passed_count}/3条件)"
+            msg = f"Step {TOTAL_STEPS} [{spec.name}] {verdict} / {condition_text} / 発表点:{self.thesis_bonus:+d}"
+            if random_event_note:
+                msg += f" / {random_event_note}"
+            if long_effect_note:
+                msg += f" / {long_effect_note}"
+            if delayed_note:
+                msg += f" / {delayed_note}"
+            msg += f" / 最終ステップのため維持費なし -> 最終得点 {self.score():.0f}"
             self.history.append(msg)
+            final_note = f"{verdict} / {condition_text} / 発表点 {self.thesis_bonus:+d}"
+            if random_event_note:
+                final_note += f" / {random_event_note}"
+            if long_effect_note:
+                final_note += f" / {long_effect_note}"
+            if delayed_note:
+                final_note += f" / {delayed_note}"
+            final_note += " / 最終ステップのため維持費なし"
             self.last_event = {
                 "step": self.step_idx,
                 "lane": self.lane,
                 "tile_id": tile_id,
                 "name": spec.name,
                 "kind": spec.kind,
-                "note": f"発表ボーナス {self.thesis_bonus:+d}",
-                "delta_students": 0,
-                "delta_gpa": 0.0,
-                "delta_money": 0,
-                "delta_bonus": self.thesis_bonus,
+                "note": final_note,
+                "delta_students": self.students - prev_students,
+                "delta_gpa": round(self.gpa - prev_gpa, 2),
+                "delta_money": self.money - prev_money,
+                "delta_bonus": self.bonus_total - prev_bonus + self.thesis_bonus,
             }
             return
 
-        note = self._apply_tile(tile_id)
+        if tile_id in EVENTS:
+            max_delay = min(2, TOTAL_STEPS - self.step_idx)
+            delay = self.rng.randint(1, max_delay)
+            event = {
+                "event_id": self.next_delayed_event_id,
+                "tile_id": tile_id,
+                "name": spec.name,
+                "triggered_step": self.step_idx,
+                "delay_turns": delay,
+                "due_step": self.step_idx + delay,
+            }
+            self.next_delayed_event_id += 1
+            self.pending_events.append(event)
+            note = f"{spec.name}発生、効果はStep {event['due_step']}に発動予定（{delay}ターン後）"
+        else:
+            note = self._apply_tile(tile_id)
+        if random_event_note:
+            note = f"{random_event_note} / {note}"
         self.gpa = round(min(MAX_GPA, self.gpa), 2)
         self._update_route(tile_id)
 
         # ゲームオーバー判定
-        if self.students <= 0:
-            self.gameover_reason = "孤立退学（人数<=0）"
-        elif self.gpa <= 0.0:
-            self.gpa = 0.0
-            self.gameover_reason = "成績不良・除籍（GPA<=0.0）"
-        elif self.money < 0:
-            self.gameover_reason = "破産（所持金<0）"
+        self._update_gameover_reason()
 
         if self.gameover_reason is not None:
+            cancellation_note = self._cancel_pending_events()
+            if cancellation_note:
+                note = f"{note} / {cancellation_note}"
+            upkeep_note = self._collect_maintenance()
             self.last_ripple = None
-            self.history.append(f"Step {self.step_idx} [{spec.name}] {note}")
+            full_note = f"{note} / {upkeep_note}"
+            self.history.append(f"Step {self.step_idx} [{spec.name}] {full_note}")
             self.last_event = {
                 "step": self.step_idx,
                 "lane": self.lane,
                 "tile_id": tile_id,
                 "name": spec.name,
                 "kind": spec.kind,
-                "note": note,
+                "note": full_note,
                 "delta_students": self.students - prev_students,
                 "delta_gpa": round(self.gpa - prev_gpa, 2),
                 "delta_money": self.money - prev_money,
@@ -857,6 +1002,34 @@ class Game(GameBase):
         ripple_note = self._apply_ripple(tile_id)
         self.last_ripple = ripple_note
         full_note = f"{note} / {ripple_note}" if ripple_note else note
+        delayed_notes = self._resolve_due_events()
+        if delayed_notes:
+            full_note = f"{full_note} / {' / '.join(delayed_notes)}"
+        if self.gameover_reason is not None:
+            self.visible_rows = []
+            upkeep_note = self._collect_maintenance()
+            full_note += f" / {upkeep_note}"
+            self.history.append(f"Step {self.step_idx} [{spec.name}] {full_note}")
+            self.last_event = {
+                "step": self.step_idx,
+                "lane": self.lane,
+                "tile_id": tile_id,
+                "name": spec.name,
+                "kind": spec.kind,
+                "note": full_note,
+                "delta_students": self.students - prev_students,
+                "delta_gpa": round(self.gpa - prev_gpa, 2),
+                "delta_money": self.money - prev_money,
+                "delta_bonus": self.bonus_total - prev_bonus,
+            }
+            return
+        long_effect_note = self._apply_parent_long_effects()
+        if long_effect_note:
+            full_note = f"{full_note} / {long_effect_note}"
+        pending_note = self._pending_events_note()
+        if pending_note:
+            full_note = f"{full_note} / {pending_note}"
+        full_note = f"{full_note} / {self._collect_maintenance()}"
         self.history.append(f"Step {self.step_idx} [{spec.name}] {full_note}")
         self.last_event = {
             "step": self.step_idx,
@@ -875,6 +1048,123 @@ class Game(GameBase):
         next_visible_step = self.step_idx + 2
         if next_visible_step <= TOTAL_STEPS:
             self.visible_rows.append(self._generate_row(next_visible_step))
+
+    def _update_gameover_reason(self) -> None:
+        if self.students <= 0:
+            self.gameover_reason = "孤立退学（人数<=0）"
+        elif self.gpa <= 0.0:
+            self.gpa = 0.0
+            self.gameover_reason = "成績不良・除籍（GPA<=0.0）"
+        elif self.money < 0:
+            self.gameover_reason = "破産（所持金<0）"
+
+    def _pending_events_note(self) -> str:
+        if not self.pending_events:
+            return ""
+        items = [
+            f"{event['name']}→Step {event['due_step']}発動予定"
+            for event in sorted(self.pending_events, key=lambda item: (item["due_step"], item["event_id"]))
+            if event["triggered_step"] < self.step_idx
+        ]
+        return "未発動イベント: " + "、".join(items) if items else ""
+
+    def _cancel_pending_events(self) -> str:
+        count = len(self.pending_events)
+        if count == 0:
+            return ""
+        self.pending_events.clear()
+        return f"ゲームオーバーのため未発動イベント{count}件を破棄"
+
+    def _resolve_due_events(self) -> List[str]:
+        notes: List[str] = []
+        due = sorted(
+            (event for event in self.pending_events if event["due_step"] <= self.step_idx),
+            key=lambda item: (item["due_step"], item["event_id"]),
+        )
+        for event in due:
+            self.pending_events.remove(event)
+            effect_note = self._apply_tile(str(event["tile_id"]))
+            self.gpa = round(min(MAX_GPA, self.gpa), 2)
+            notes.append(
+                f"遅延イベント発動: {event['name']}（Step {event['due_step']}予定）: {effect_note}"
+            )
+            self._update_gameover_reason()
+            if self.gameover_reason is not None:
+                cancellation_note = self._cancel_pending_events()
+                if cancellation_note:
+                    notes.append(cancellation_note)
+                break
+        return notes
+
+    def _collect_maintenance(self) -> str:
+        """そのターン終了時の学生数で維持費を一度だけ徴収する。"""
+        cost = maintenance_cost_for_students(self.students)
+        paid = min(max(self.money, 0), cost)
+        self.maintenance_cost = cost
+        self.maintenance_paid = paid
+        self.money -= paid
+        if paid < cost:
+            return f"維持費 {cost}円（資金不足のため {paid}円支払、残高 {self.money}円）"
+        return f"維持費 {cost}円徴収"
+
+    def _trigger_turn_random_event(self) -> str:
+        """専用乱数器でターン開始イベントを抽選・適用する。"""
+        self.last_turn_random_event = None
+        if self.event_rng.random() >= TURN_EVENT_CHANCE:
+            return ""
+        event = self.event_rng.choice(TURN_RANDOM_EVENTS)
+        student_delta = int(event.get("students", 0))
+        gpa_delta = float(event.get("gpa", 0.0))
+        money_delta = int(event.get("money", 0))
+        bonus_delta = int(event.get("bonus", 0))
+        # ランダムイベント単独で即ゲームオーバーや破産を起こさないよう下限を設ける。
+        self.students = max(1, self.students + student_delta)
+        self.gpa = round(min(MAX_GPA, max(0.01, self.gpa + gpa_delta)), 2)
+        self.money = max(0, self.money + money_delta)
+        self.bonus_total += bonus_delta
+        self.last_turn_random_event = {
+            "step": self.step_idx,
+            "event_id": event["event_id"],
+            "name": event["name"],
+            "effect": event["summary"],
+            "delta_students": student_delta,
+            "delta_gpa": gpa_delta,
+            "delta_money": money_delta,
+            "delta_bonus": bonus_delta,
+        }
+        return f"ランダムイベント: {event['name']}（{event['summary']}）"
+
+    def _activate_parent_effect(self, parent_id: str) -> None:
+        """選択した親の継続効果を有効化。同一効果の重複は残り期間を更新する。"""
+        spec = PARENT_LONG_EFFECTS[parent_id]
+        effect_id = str(spec["effect_id"])
+        for active in self.active_parent_effects:
+            if active["effect_id"] == effect_id:
+                active["remaining_turns"] = int(spec["duration"])
+                return
+        effect = dict(spec)
+        effect["parent_id"] = parent_id
+        effect["remaining_turns"] = int(spec["duration"])
+        self.active_parent_effects.append(effect)
+
+    def _apply_parent_long_effects(self) -> str:
+        """各ターン終了時に全効果を加算適用し、残りターンを1減らす。"""
+        notes: List[str] = []
+        for effect in list(self.active_parent_effects):
+            remaining_before = int(effect["remaining_turns"])
+            self.students += int(effect.get("students", 0))
+            self.gpa += float(effect.get("gpa", 0.0))
+            self.money += int(effect.get("money", 0))
+            self.bonus_total += int(effect.get("bonus", 0))
+            self.gpa = round(min(MAX_GPA, self.gpa), 2)
+            remaining = remaining_before - 1
+            effect["remaining_turns"] = remaining
+            if remaining <= 0:
+                notes.append(f"{effect['name']}適用・期間終了")
+                self.active_parent_effects.remove(effect)
+            else:
+                notes.append(f"{effect['name']}適用・残り{remaining}ターン")
+        return " / ".join(notes)
 
     def _consume_kakomon_or_penalty(self) -> bool:
         if self.has_kakomon:
@@ -1042,7 +1332,7 @@ class Game(GameBase):
             return compute_clear_score(
                 self.students, self.gpa, self.bonus_total, self.thesis_bonus
             )
-        # 途中経過（1〜9ステップ）は暫定スコア
+        # 途中経過（1〜19ステップ）は暫定スコア
         return float(max(0, round(self.students * self.gpa) + self.bonus_total))
 
     def done(self) -> bool:
@@ -1063,7 +1353,8 @@ class Game(GameBase):
             "students": _rank_from_thresholds(self.students, (45, 30, 18, 10)),
             "gpa": _rank_from_thresholds(self.gpa, (3.0, 2.2, 1.5, 0.8)),
             "money": _rank_from_thresholds(settled_money, (32000, 22000, 14000, 7000)),
-            "total": _rank_from_thresholds(self.score(), (320, 240, 170, 110)),
+            # 20ターン化で累積点も増えるため、総合ランクの基準も2倍にする。
+            "total": _rank_from_thresholds(self.score(), (640, 480, 340, 220)),
         }
         if settled_money < 0: result["money"] = "借金・赤字"
         return result
@@ -1084,18 +1375,28 @@ class Game(GameBase):
             f" Step: {self.step_idx}/{TOTAL_STEPS}  現在レーン: {lane_names[self.lane]}  暫定/最終Score: {self.score():.0f}",
             f" 人数:{self.students:>3} | GPA:{self.gpa:>4.2f}/4.00[{gpa_grade}] | お金:{self.money:>6,}円 | ボーナス:{self.bonus_total:+4d} "
             f"| 過去問:{kakomon_str} | 態度:{honest_str} | {hand_str}",
+            f" 維持費:{self.maintenance_cost}円 (徴収:{self.maintenance_paid}円)",
             f" 位置: {runner}",
             "----------------------------------------------------------------",
         ]
         if self.history:
             lines.append(f" 直前: {self.history[-1]}")
+        if self.active_parent_effects:
+            effects_text = " / ".join(
+                f"{effect['name']}: {effect['summary']}、残り{effect['remaining_turns']}ターン"
+                for effect in self.active_parent_effects
+            )
+            lines.append(f" 継続効果: {effects_text}")
+            lines.append(" 効果の重複: 同じ効果は期間更新（重ね掛けなし）、異なる効果は加算")
 
         if self.done():
             if self.gameover_reason:
                 lines.append(f" 【GAME OVER】{self.gameover_reason} -> 途中スコア {self.score():.0f}")
             else:
                 r = self.ranks()
-                lines.append(f" 【卒研突破!】最終スコア {self.score():.0f} (発表ボーナス {self.thesis_bonus:+d})")
+                verdict = "卒研合格" if self.thesis_passed else "卒研不合格"
+                lines.append(f" 【{verdict}】最終スコア {self.score():.0f} (発表点 {self.thesis_bonus:+d})")
+                lines.append(" 合格基準: 人数15人以上・GPA1.5以上・精算後資金7,000円以上の3条件中2つ以上")
                 lines.append(
                     f" 4軸ランク => 人数:{r['students']} | GPA:{r['gpa']} | お金:{r['money']} | 総合:{r['total']}"
                 )
@@ -1109,7 +1410,8 @@ class Game(GameBase):
             lines.append(f" 【親ガチャ】回数:{self.gacha_count}/10 / 次回前借り:{next_cost} / 累計:{self.advance_debt:,}円")
             for i, parent_id in enumerate(self.gacha_candidates):
                 p = PARENTS[parent_id]
-                lines.append(f"  - choose_{i}: {p.label} | {p.summary}")
+                effect = PARENT_LONG_EFFECTS[parent_id]
+                lines.append(f"  - choose_{i}: {p.label} | {p.summary} | 継続効果: {effect['summary']} ({effect['duration']}ターン)")
             lines.append("  - gacha_draw: ガチャを引く")
             lines.append("----------------------------------------------------------------")
 

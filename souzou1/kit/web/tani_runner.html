@@ -135,6 +135,19 @@
   @keyframes capsule-spin { to { transform:rotate(360deg) translateX(4px); } }
   @keyframes capsule-launch { 0%{transform:translate(-50%,0) scale(.45) rotate(0);opacity:0} 18%{opacity:1} 75%{transform:translate(-50%,-230px) scale(1.5) rotate(540deg);opacity:1} 100%{transform:translate(-50%,-300px) scale(.15) rotate(900deg);opacity:0} }
   .gacha-card { aspect-ratio:3/4; overflow:hidden; }
+  .gacha-card.rarity-n { --rarity:#94a3b8; background:linear-gradient(145deg,#263449,#101827 68%); border-color:#94a3b8; }
+  .gacha-card.rarity-r { --rarity:#60a5fa; background:linear-gradient(145deg,#1e4b78,#101827 68%); border-color:#60a5fa; }
+  .gacha-card.rarity-sr { --rarity:#c084fc; background:linear-gradient(145deg,#6b35a0,#21132f 68%); border-color:#c084fc; box-shadow:0 0 12px #a855f766,0 5px 0 #070912; }
+  .gacha-card.rarity-ssr { --rarity:#facc15; position:relative; isolation:isolate; background:linear-gradient(135deg,#fef3c7,#f9a8d4 25%,#a5f3fc 50%,#c4b5fd 75%,#fde68a); border:4px solid #facc15; box-shadow:0 0 8px #fef08a,0 0 22px #f59e0b99,0 5px 0 #070912; }
+  .gacha-card.rarity-ssr::before { content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(115deg,transparent 25%,#ffffff99 42%,transparent 55%); background-size:220% 100%; animation:ssr-shimmer 3s ease-in-out infinite; }
+  .gacha-card.rarity-ssr::after { content:"✦  ✧  ✦"; position:absolute; z-index:3; top:7px; right:8px; color:#fff; font-size:16px; text-shadow:0 0 5px #facc15,0 0 10px #fff; pointer-events:none; animation:ssr-sparkle 1.5s ease-in-out infinite alternate; }
+  .gacha-card.rarity-n .build-portrait { border-color:#94a3b8; }
+  .gacha-card.rarity-r .build-portrait { border-color:#60a5fa; }
+  .gacha-card.rarity-sr .build-portrait { border-color:#c084fc; box-shadow:0 0 8px #c084fc88; }
+  .gacha-card.rarity-ssr .build-portrait { border:3px solid #facc15; box-shadow:0 0 12px #facc1588; }
+  .gacha-card.rarity-ssr .build-name { color:#fde68a; text-shadow:0 0 7px #f59e0b; }
+  @keyframes ssr-shimmer { 0%,25%{background-position:120% 0} 70%,100%{background-position:-120% 0} }
+  @keyframes ssr-sparkle { from{opacity:.55;transform:scale(.9)} to{opacity:1;transform:scale(1.12)} }
   .gacha-card.gacha-reveal { transform-origin:50% 100%; animation:card-open .65s cubic-bezier(.2,1.4,.4,1) both; }
   @keyframes card-open { 0%{transform:perspective(700px) rotateX(-88deg) scale(.35);opacity:0} 65%{transform:perspective(700px) rotateX(8deg) scale(1.06);opacity:1} 100%{transform:perspective(700px) rotateX(0) scale(1);opacity:1} }
   #gachaButton { position:absolute; z-index:4; left:50%; top:50%; transform:translate(-50%,-50%); min-width:190px; padding:14px 20px; border:3px solid #fff1f2; border-radius:999px; background:linear-gradient(#ef4444,#991b1b); color:#fff; font-size:19px; text-shadow:0 2px #7f1d1d; box-shadow:0 5px 0 #7f1d1d,0 0 22px #fecaca; }
@@ -403,8 +416,8 @@
           仲間は<b>実数に比例して増加</b>、学力(GPA 0〜4段階)は本の数＆オーラ、お金はコイン/札束の山で表現されます。態度が「真面目(青制服・メガネ)」か「不良(赤スカジャン・リーゼント)」かも一目で判別できます。
         </div>
         <div class="rule-card">
-          <h3>4. 退学条件と卒研発表 (Step 10)</h3>
-          途中で<b>人数 &lt;= 0 / GPA &lt;= 0.0 / 資金 &lt; 0円</b>になると即ゲームオーバー。Step 10では <b>共同(人数) / 理論(GPA) / 実装(資金)</b> の発表軸を選んで最終スコアが確定します。
+          <h3>4. 退学条件と卒研発表 (Step 20)</h3>
+          途中で<b>人数 &lt;= 0 / GPA &lt;= 0.0 / 資金 &lt; 0円</b>になると即ゲームオーバー。Step 20では <b>共同(人数) / 理論(GPA) / 実装(資金)</b> の発表軸を選んで最終スコアが確定します。
         </div>
       </div>
 
@@ -796,7 +809,7 @@ function renderBuildCards() {
     const gpaTone = p.gpa >= 2.2 ? "high" : p.gpa >= 1.2 ? "mid" : "low";
     const moneyTone = p.money >= 22000 ? "high" : p.money >= 10000 ? "mid" : "low";
     return `
-      <button class="build-card gacha-card" onclick="selectBuild('choose_${p.slot}')">
+      <button class="build-card gacha-card rarity-${(p.label.match(/^(SSR|SR|R|N)/) || ["","n"])[1].toLowerCase()}" onclick="selectBuild('choose_${p.slot}')">
         <div class="build-portrait"><canvas class="build-art" id="art_${p.slot}" width="220" height="180"></canvas></div>
         <div class="build-name">${p.label}</div>
         <ul class="build-stats">
@@ -970,7 +983,7 @@ function renderPlayAll() {
   if (!state) return;
   const routeNames = { balanced: "均衡", study: "研究", social: "人脈", money: "実利" };
   const routeLbl = routeNames[state.current_route] || "均衡";
-  document.getElementById("hudStep").textContent = `${routeLbl} / ${state.step}/10`;
+  document.getElementById("hudStep").textContent = `${routeLbl} / ${state.step}/20`;
   document.getElementById("hudStudents").textContent = `${state.students}人`;
   const gpaGrade = state.gpa_grade ? ` [${state.gpa_grade}]` : "";
   document.getElementById("hudGpa").innerHTML = `${state.gpa.toFixed(2)}<span style="font-size:11px;color:var(--muted);">/4.00</span><span style="font-size:12px;color:var(--cyan);">${gpaGrade}</span>`;
@@ -1030,7 +1043,7 @@ function renderTileList() {
     list.innerHTML = "";
     return;
   }
-  title.textContent = `詳細テキスト（Step ${state.step + 1} 〜 ${Math.min(10, state.step + 2)}）`;
+  title.textContent = `詳細テキスト（Step ${state.step + 1} 〜 ${Math.min(20, state.step + 2)}）`;
   const lanes = ["左(0)", "中(1)", "右(2)"];
   const html = [];
   (state.visible_details || []).forEach((row, offset) => {
@@ -1158,8 +1171,8 @@ function drawCourseCanvas() {
   ctx.fillStyle = "#7c89bd";
   ctx.font = "bold 14px monospace";
   ctx.textAlign = "center";
-  if (state && state.step + 3 <= 10) {
-    ctx.fillText(`???  視界外エリア (Step ${state.step + 3}〜10 はあなたの選択・ルートに応じて変化！)  ???`, 560, 30);
+  if (state && state.step + 3 <= 20) {
+    ctx.fillText(`???  視界外エリア (Step ${state.step + 3}〜20 はあなたの選択・ルートに応じて変化！)  ???`, 560, 30);
   } else {
     ctx.fillText("★ FINAL GOAL: 卒研発表エリア ★", 560, 30);
   }
@@ -1337,7 +1350,7 @@ function renderResultScreen() {
     badge.textContent = "GAME OVER";
     title.style.color = "var(--red)";
     title.textContent = `退学・留年：${state.gameover_reason}`;
-    sub.textContent = `到達 Step ${state.step}/10 | 選択親: ${state.oyagacha_rank} | 到達ルート: ${routeNames[state.current_route] || "均衡"}`;
+    sub.textContent = `到達 Step ${state.step}/20 | 選択親: ${state.oyagacha_rank} | 到達ルート: ${routeNames[state.current_route] || "均衡"}`;
   } else {
     badge.className = "badge b-ok";
     badge.textContent = "GRADUATED!";

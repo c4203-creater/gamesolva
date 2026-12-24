@@ -231,6 +231,20 @@
   #gachaButton:active:not(:disabled) { transform:translate(-50%,-48%); }
   #gachaButton:disabled { transform:translate(-50%,-50%); }
   .p-card.gacha-card { aspect-ratio:3/4; min-height:0; overflow:hidden; padding:0; gap:0; }
+  .p-card.gacha-card.rarity-n { background:linear-gradient(145deg,#f1f5f9,#cbd5e1); border-color:#94a3b8; box-shadow:0 3px 0 #475569; }
+  .p-card.gacha-card.rarity-r { background:linear-gradient(145deg,#dbeafe,#93c5fd); border-color:#3b82f6; box-shadow:0 3px 0 #1e40af; }
+  .p-card.gacha-card.rarity-sr { background:linear-gradient(145deg,#f3e8ff,#c4b5fd); border-color:#a855f7; box-shadow:0 0 10px #a855f788,0 3px 0 #6b21a8; }
+  .p-card.gacha-card.rarity-ssr { position:relative; background:linear-gradient(145deg,#fef3c7,#fbcfe8 32%,#bae6fd 65%,#fde68a); border:4px solid #eab308; box-shadow:0 0 9px #fef08a,0 0 20px #f59e0b99,0 3px 0 #92400e; }
+  .p-card.gacha-card.rarity-n .p-name { color:#475569; }
+  .p-card.gacha-card.rarity-r .p-name { color:#1d4ed8; }
+  .p-card.gacha-card.rarity-sr .p-name { color:#7e22ce; }
+  .p-card.gacha-card.rarity-ssr .p-name { color:#92400e; text-shadow:0 0 5px #fff; }
+  .p-card.gacha-card.rarity-n .p-art { border-bottom-color:#94a3b8; }
+  .p-card.gacha-card.rarity-r .p-art { border-bottom:3px solid #3b82f6; }
+  .p-card.gacha-card.rarity-sr .p-art { border-bottom:3px solid #a855f7; }
+  .p-card.gacha-card.rarity-ssr .p-art { border:3px solid #eab308; box-shadow:inset 0 0 12px #facc1588; }
+  .p-card.gacha-card.rarity-ssr::after { content:"✦  ✧  ✦"; position:absolute; z-index:2; top:5px; right:6px; color:#fff; font-size:15px; text-shadow:0 0 5px #ca8a04,0 0 10px #fff; pointer-events:none; animation:ssr-sparkle 1.5s ease-in-out infinite alternate; }
+  @keyframes ssr-sparkle { from{opacity:.55;transform:scale(.9)} to{opacity:1;transform:scale(1.12)} }
   .p-card.gacha-card.gacha-reveal { transform-origin:50% 100%; animation:card-open .65s cubic-bezier(.2,1.4,.4,1) both; }
   @keyframes card-open { 0%{transform:perspective(700px) rotateX(-88deg) scale(.35);opacity:0} 65%{transform:perspective(700px) rotateX(8deg) scale(1.06);opacity:1} 100%{transform:perspective(700px) rotateX(0) scale(1);opacity:1} }
   .p-card {
@@ -245,16 +259,41 @@
     gap: 4px;
     box-shadow: 0 3px 0 #92400e;
   }
-  .p-card:hover { background: #fef9c3; }
-  .p-card canvas.p-icon {
+  .p-card { transition: transform .16s ease, box-shadow .16s ease, background .16s ease; }
+  .p-card:hover { background: #fef9c3; transform:translateY(-6px); z-index:4; }
+  .p-art {
     width: 100%;
-    height: 47%;
-    min-height: 110px;
-    image-rendering: pixelated;
+    height: clamp(100px, 13vw, 130px);
+    flex: 0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
     background: linear-gradient(140deg,#164e63,#0f172a);
     border: 0;
     border-bottom: 2px solid #94a3b8;
+    box-sizing:border-box;
   }
+  .p-card img.p-icon {
+    display:block;
+    width:auto;
+    height:100%;
+    max-width:100%;
+    object-fit:contain;
+    object-position:center;
+  }
+  .p-image-fallback {
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#dbeafe;
+    font-size:12px;
+    font-weight:bold;
+    background:linear-gradient(140deg,#164e63,#0f172a);
+  }
+  .p-image-fallback[hidden] { display:none; }
   .p-name { padding:5px 7px 2px; font-size: 13px; font-weight: bold; color: #9e3324; line-height:1.2; }
   .p-stats { list-style:none; display:grid; gap:3px; margin:2px 7px 7px; padding:0; font-size:11px; }
   .p-stats li { display:flex; justify-content:space-between; gap:3px; padding:3px 5px; border-radius:4px; background:#f1f5f9; border-left:4px solid var(--stat-color,#64748b); }
@@ -265,10 +304,13 @@
   .p-tags { display:flex; flex-wrap:wrap; gap:3px; margin:0 7px 7px; font-size:10px; font-weight:bold; }
   .p-tags span { padding:2px 4px; border-radius:4px; background:#e2e8f0; color:#475569; }
   .p-tags .on { background:#fef08a; color:#713f12; }
+  .p-long-effect { margin:2px 7px 4px; padding:3px 5px; border-radius:5px; background:#fff7ed; color:#9a3412; font-size:10px; font-weight:bold; line-height:1.2; }
 
   .result-modal {
     width: 100%;
     max-width: 540px;
+    max-height: calc(100% - 12px);
+    overflow-y: auto;
     padding: 16px 20px;
     text-align: center;
   }
@@ -299,6 +341,14 @@
   .rank-lbl { font-size: 11px; color: #cbd5e1; }
   .rank-val { font-size: 20px; font-weight: bold; color: #fde047; margin-top: 2px; }
   .rank-sub { font-size: 11px; color: #93c5fd; margin-top: 2px; }
+  .leaderboard { margin: 12px 0 14px; padding: 9px 12px; background:#171e32; border:2px solid #64748b; border-radius:6px; text-align:left; }
+  .leaderboard h3 { margin:0 0 6px; text-align:center; color:#fde047; font-size:15px; }
+  .leaderboard ol { margin:0; padding:0; list-style:none; display:grid; gap:3px; }
+  .leaderboard li { display:grid; grid-template-columns:32px 1fr auto; align-items:center; gap:7px; padding:4px 6px; border-radius:4px; background:#242e49; font-size:12px; }
+  .leaderboard .place { color:#fde047; font-weight:bold; text-align:center; }
+  .leaderboard .record-score { color:#6ee7b7; font-weight:bold; font-size:14px; }
+  .leaderboard .record-info { color:#cbd5e1; font-size:10px; }
+  .leaderboard-empty { color:#cbd5e1; text-align:center; font-size:12px; padding:6px; }
 
   .hud-bottom {
     display: grid;
@@ -354,7 +404,7 @@
       <span>単位＆学生軍団ランナー</span>
     </div>
     <div class="stat-row">
-      <div class="stat-box">Step<b id="stStep">0/10</b></div>
+      <div class="stat-box">Step<b id="stStep">0/20</b></div>
       <div class="stat-box stu">仲間<b id="stStu">-</b></div>
       <div class="stat-box gpa">GPA<b id="stGpa">-</b></div>
       <div class="stat-box mon">お金<b id="stMon">-</b></div>
@@ -398,6 +448,10 @@
         <div class="result-score" id="resScore">0 点</div>
         <div id="resReason" style="font-size:12px;color:#fecaca;margin-bottom:8px;"></div>
         <div class="rank-grid" id="rankGrid"></div>
+        <section class="leaderboard" aria-label="歴代スコアランキング">
+          <h3>🏆 歴代ランキング TOP 10</h3>
+          <ol id="leaderboardList"></ol>
+        </section>
         <div style="display:flex;justify-content:center;gap:10px;">
           <button id="btnRetry">同じSeedでもう一度</button>
           <button id="btnNextSeed">次のSeedへ (Seed+1)</button>
@@ -545,6 +599,63 @@ function drawCrispSpeechBubble(vx, vy, text, textCol = "#0284c7") {
 }
 
 let state = null;
+const LEADERBOARD_KEY = "taniRunnerCampusLeaderboard";
+let currentRunToken = "";
+let recordedRunToken = "";
+
+function loadLeaderboard() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "[]");
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(entry => entry && Number.isFinite(Number(entry.score)))
+      .map(entry => ({
+        score: Math.round(Number(entry.score)),
+        date: String(entry.date || ""),
+        seed: String(entry.seed ?? ""),
+        parent: String(entry.parent || ""),
+        playedAt: Number(entry.playedAt) || 0,
+      }))
+      .sort((a, b) => b.score - a.score || b.playedAt - a.playedAt);
+  } catch (_) {
+    return [];
+  }
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[ch]);
+}
+
+function renderLeaderboard(gameState) {
+  const list = loadLeaderboard();
+  if (gameState && currentRunToken && recordedRunToken !== currentRunToken) {
+    recordedRunToken = currentRunToken;
+    const now = Date.now();
+    list.push({
+      score: Math.round(gameState.score),
+      date: new Date(now).toLocaleDateString("ja-JP"),
+      seed: document.getElementById("seedInput").value || "0",
+      parent: gameState.oyagacha_rank || "未選択",
+      playedAt: now,
+    });
+    list.sort((a, b) => b.score - a.score || b.playedAt - a.playedAt);
+    try {
+      localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list));
+    } catch (_) {
+      // 保存領域を使えない場合も、今回の結果は画面上に表示する。
+    }
+  }
+  const top = list.slice(0, 10);
+  const target = document.getElementById("leaderboardList");
+  target.innerHTML = top.length ? top.map((entry, index) => `
+    <li><span class="place">${index + 1}</span>
+      <span><span class="record-score">${entry.score} 点</span><br><span class="record-info">${escapeHtml(entry.parent)} / Seed ${escapeHtml(entry.seed)} / ${escapeHtml(entry.date)}</span></span>
+      <span>位</span>
+    </li>
+  `).join("") : '<li class="leaderboard-empty">まだ記録がありません</li>';
+}
 let tick = 0;
 let visualLane = 1;
 let targetLane = 1;
@@ -568,35 +679,34 @@ function px(c, x, y, w, h, col) {
   c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
-function drawSpriteMatrix(c, x, y, scale, rows, pal) {
+function drawSpriteMatrix(c, x, y, scale, rows, pal, scaleY = scale) {
   for (let r = 0; r < rows.length; r++) {
     const line = rows[r];
     for (let col = 0; col < line.length; col++) {
       const ch = line[col];
       if (ch !== "." && pal[ch]) {
         c.fillStyle = pal[ch];
-        c.fillRect(Math.round(x + col * scale), Math.round(y + r * scale), scale, scale);
+        c.fillRect(Math.round(x + col * scale), Math.round(y + r * scaleY), scale, scaleY);
       }
     }
   }
 }
 
 /* ==================== 2頭身かわいいドットキャラ定義 ==================== */
-// 12x14 2頭身学生スプライト
+// 12x13 2頭身学生スプライト
 const HERO_SPRITE = [
   "....hhhh....",
   "...hhhhhh...",
   "..hhhhhhhh..",
   "..hhsssshh..",
   "..hsessesh..",
-  "..hspppsph..",
+  "..hsssssh..",
   "...ssssss...",
   "..bbbbbbbb..",
   ".bbbatabb...",
   ".ssbbbbbbss.",
   "...bbbbbb...",
   "...pp..pp...",
-  "..pp....pp..",
   "..kk....kk..",
 ];
 
@@ -607,14 +717,44 @@ const HERO_SPRITE_HAND = [
   "..hhhhhhhhss",
   "..hhsssshhbb",
   "..hsesseshbb",
-  "..hspppsphb.",
+  "..hssssshb..",
   "...ssssssb..",
   "..bbbbbbbb..",
   ".bbbatabb...",
   ".ssbbbbbb...",
   "...bbbbbb...",
   "...pp..pp...",
-  "..pp....pp..",
+  "..kk....kk..",
+];
+
+// 不良キャラはモヒカンと右向きの横顔、短い脚でデフォルメ。
+const DELINQUENT_SPRITE = [
+  "....h.h.h...",
+  "...hhhhhh...",
+  "..hssssss...",
+  "..hssssse...",
+  "..hsssssn...",
+  "...ssssss...",
+  "..bbbbbbbb..",
+  ".bbbatabb...",
+  ".ssbbbbbbss.",
+  "...bbbbbb...",
+  "...pp..pp...",
+  "..kk....kk..",
+];
+const DELINQUENT_SPRITE_HAND = [
+  "..........ss",
+  "....h.h.h.ss",
+  "...hhhhhh.ss",
+  "..hsssssssb.",
+  "..hsssssebb.",
+  "..hsssssn...",
+  "...ssssss...",
+  "..bbbbbbbb..",
+  ".bbbatabb...",
+  ".ssbbbbbbss.",
+  "...pp..pp...",
+  "..kk....kk..",
 ];
 
 // 10x12 仲間ミニ学生スプライト
@@ -747,32 +887,37 @@ const ICON_NOTE = [
   "..wwwwwwwwww..",
 ];
 
-function drawCuteStudent(c, cx, cy, scale, isHonest, raisedHand, hasKakomon, walkPhase, gpa) {
-  const spr = raisedHand ? HERO_SPRITE_HAND : HERO_SPRITE;
+function drawCuteStudent(c, cx, cy, scale, isHonest, raisedHand, hasKakomon, walkPhase, gpa, scaleY = scale, wearGlasses = false) {
+  const spr = isHonest
+    ? (raisedHand ? HERO_SPRITE_HAND : HERO_SPRITE)
+    : (raisedHand ? DELINQUENT_SPRITE_HAND : DELINQUENT_SPRITE);
   const pal = isHonest
     ? {
         h: "#1e293b", s: "#ffd6b8", e: "#111827", p: "#ff9ebb",
         b: "#2563eb", a: "#93c5fd", t: "#facc15", k: "#1e293b",
       }
     : {
-        h: "#facc15", s: "#ffd6b8", e: "#dc2626", p: "#fb7185",
+        h: "#facc15", s: "#ffd6b8", e: "#3b2418", n: "#d98c69", p: "#fb7185",
         b: "#be123c", a: "#fef08a", t: "#111827", k: "#111827",
       };
   const hop = walkPhase ? -2 : 0;
   // 足元の影
-  px(c, cx - 5 * scale, cy + 12 * scale, 10 * scale, 2 * scale, "rgba(15,23,42,0.32)");
+  px(c, cx - 5 * scale, cy + 12 * scaleY, 10 * scale, 2 * scale, "rgba(15,23,42,0.32)");
   // GPAが高いと後ろにほわっとオーラ
   if (gpa >= 1.5) {
     const auraCol = gpa >= 3.0 ? "rgba(250, 204, 21, 0.38)" : "rgba(56, 189, 248, 0.30)";
-    px(c, cx - 7 * scale, cy + 1 * scale + hop, 14 * scale, 11 * scale, auraCol);
+    px(c, cx - 7 * scale, cy + 1 * scaleY + hop, 14 * scale, 11 * scaleY, auraCol);
   }
-  drawSpriteMatrix(c, cx - 6 * scale, cy + hop, scale, spr, pal);
-  // 真面目メガネ / 不良グラサン強調
-  if (isHonest) {
-    px(c, cx - 4 * scale, cy + 4 * scale + hop, 3 * scale, 1 * scale, "#60a5fa");
-    px(c, cx + 1 * scale, cy + 4 * scale + hop, 3 * scale, 1 * scale, "#60a5fa");
-  } else {
-    px(c, cx - 4 * scale, cy + 4 * scale + hop, 8 * scale, 1.5 * scale, "#111827");
+  drawSpriteMatrix(c, cx - 6 * scale, cy + hop, scale, spr, pal, scaleY);
+  if (wearGlasses) {
+    c.strokeStyle = "#b45309";
+    c.lineWidth = Math.max(1, scale * 0.35);
+    c.strokeRect(cx - 2.5 * scale, cy + 3.7 * scaleY + hop, 2.7 * scale, 2.3 * scaleY);
+    c.strokeRect(cx + 0.2 * scale, cy + 3.7 * scaleY + hop, 2.7 * scale, 2.3 * scaleY);
+    c.beginPath();
+    c.moveTo(cx + 0.2 * scale, cy + 4.8 * scaleY + hop);
+    c.lineTo(cx - 0.2 * scale, cy + 4.8 * scaleY + hop);
+    c.stroke();
   }
   // 過去問アイテムを横に浮かべる
   if (hasKakomon) {
@@ -943,7 +1088,7 @@ function drawCourseTrack() {
   }
 }
 
-/* ==================== Step 10 卒研発表ステージ＆看板 ==================== */
+/* ==================== Step 20 卒研発表ステージ＆看板 ==================== */
 function drawGoalStage(y, scale, showLaneLabels, isNextGoal = false) {
   const g = laneGeometry(y);
   const w = g.halfW * 2;
@@ -1169,11 +1314,11 @@ function drawCloudMysteryWall(y) {
     drawCrispText(lx, y - 13 + bob, "?", 10.5, "#b45309", "center", "middle");
   }
 
-  const rem = 10 - (state.step + 2);
+  const rem = 20 - (state.step + 2);
   drawCrispPill(
     g.centerX,
     y - 27,
-    `この先 Step ${state.step + 3}〜10 は雲の中（あと${rem}歩）`,
+    `この先 Step ${state.step + 3}〜20 は雲の中（あと${rem}歩）`,
     6.4,
     "rgba(255, 253, 245, 0.9)",
     "#1e293b",
@@ -1201,8 +1346,8 @@ function renderFrame() {
   if (state) {
     const details = state.visible_details || [];
 
-    // 1. 最奥：まだ雲の向こうに卒研発表ステージ看板（Step 8以降なら実体マス表示）
-    if (state.step <= 7) {
+    // 最奥：雲の向こうに卒研発表ステージ看板（終盤は実体マス表示）
+    if (state.step <= 17) {
       drawGoalStage(HORIZON_Y + 12, 0.55, false);
       drawCloudMysteryWall(HORIZON_Y + 34);
     }
@@ -1210,7 +1355,7 @@ function renderFrame() {
     // 2. 2手先 (t+2, offset = 1)
     if (!state.done && details.length >= 2) {
       const y2 = 132;
-      if (state.step + 2 === 10) {
+      if (state.step + 2 === 20) {
         drawGoalStage(y2, 0.78, true);
       } else {
         for (let l = 0; l < 3; l++) {
@@ -1224,7 +1369,7 @@ function renderFrame() {
     // 3. 次の1手 (t+1, offset = 0)
     if (!state.done && details.length >= 1) {
       const y1 = 186;
-      if (state.step + 1 === 10) {
+      if (state.step + 1 === 20) {
         drawGoalStage(y1, 0.96, true, true);
       } else {
         for (let l = 0; l < 3; l++) {
@@ -1284,9 +1429,13 @@ function renderParentCards() {
   const box = document.getElementById("parentCards");
   const opts = state.gacha_candidates || [];
   box.innerHTML = (state.gacha_candidates || []).map(p => `
-    <button class="p-card gacha-card" onclick="chooseParent('choose_${p.slot}')">
-      <canvas class="p-icon" id="pc_${p.slot}" width="180" height="170"></canvas>
+    <button class="p-card gacha-card rarity-${(p.label.match(/^(SSR|SR|R|N)/) || ["","n"])[1].toLowerCase()}" onclick="chooseParent('choose_${p.slot}')">
+      <div class="p-art">
+        <img class="p-icon" src="/static/images/parents/${encodeURIComponent(p.parent_id)}.png" alt="${p.label}のイラスト" onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+        <div class="p-image-fallback" hidden>画像準備中</div>
+      </div>
       <div class="p-name">${p.label}</div>
+      <div class="p-long-effect">✨ 継続効果（${p.long_effect_duration}ターン）: ${p.long_effect}</div>
       <ul class="p-stats">
         <li class="${p.students >= 25 ? "high" : p.students >= 12 ? "mid" : "low"}"><span>👥 仲間</span><b>${p.students}人</b></li>
         <li class="${p.gpa >= 2.2 ? "high" : p.gpa >= 1.2 ? "mid" : "low"}"><span>📚 GPA</span><b>${p.gpa.toFixed(2)}</b></li>
@@ -1298,17 +1447,6 @@ function renderParentCards() {
   `).join("");
   document.getElementById("gachaInfo").textContent = `回数 ${state.gacha_count}/10回 | 次回前借り ${state.next_gacha_cost === null ? "上限" : `+${state.next_gacha_cost}円`} | 前借り累計 ${state.advance_debt.toLocaleString()}円`;
 
-  opts.forEach(p => {
-    const c = document.getElementById("pc_" + p.slot);
-    if (!c) return;
-    const c2 = c.getContext("2d");
-    c2.imageSmoothingEnabled = false;
-    c2.fillStyle = p.is_honest ? "#164e63" : "#7f1d1d";
-    c2.fillRect(0, 0, c.width, c.height);
-    c2.fillStyle = "rgba(255,255,255,.08)";
-    c2.beginPath(); c2.arc(90, 78, 62, 0, Math.PI * 2); c2.fill();
-    drawCuteStudent(c2, 90, 14, 6, p.is_honest, p.raised_hand, p.has_kakomon, 0, p.gpa);
-  });
 }
 
 function updateUI() {
@@ -1316,7 +1454,7 @@ function updateUI() {
   const gachaButton = document.getElementById("gachaButton");
   gachaButton.disabled = state.gacha_count >= 10 || !!window.gachaBusy;
   gachaButton.textContent = state.gacha_count >= 10 ? "上限10回" : "🎰 ガチャを引く";
-  document.getElementById("stStep").textContent = `${state.step}/10`;
+  document.getElementById("stStep").textContent = `${state.step}/20`;
   document.getElementById("stStu").textContent = state.parent_chosen ? `${state.students}人` : "-";
   document.getElementById("stGpa").textContent = state.parent_chosen
     ? `${state.gpa.toFixed(2)} [${state.gpa_grade}]`
@@ -1382,6 +1520,7 @@ function updateUI() {
   const rOv = document.getElementById("resultOverlay");
   if (state.done) {
     rOv.classList.remove("hidden");
+    renderLeaderboard(state);
     document.getElementById("resScore").textContent = `${Math.round(state.score)} 点`;
     const r = state.ranks || {};
     if (state.gameover_reason) {
@@ -1411,6 +1550,7 @@ function updateUI() {
 }
 
 async function resetGame(seed) {
+  currentRunToken = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   state = await apiPost("/api/reset", { seed });
   visualLane = targetLane = state.lane;
   hopTimer = 0;

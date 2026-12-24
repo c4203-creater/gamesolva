@@ -5,6 +5,8 @@
 """
 import argparse
 import json
+import mimetypes
+import re
 import sys
 import threading
 import webbrowser
@@ -19,6 +21,7 @@ sys.path.insert(0, str(KIT_DIR))
 from games.tani_runner import Game  # noqa: E402
 
 HTML_PATH = KIT_DIR / "web" / "tani_runner_campus.html"
+PARENT_IMAGES_DIR = KIT_DIR / "web" / "static" / "images" / "parents"
 
 
 class SessionStore:
@@ -84,6 +87,24 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(html)))
             self.end_headers()
             self.wfile.write(html)
+            return
+        prefix = "/static/images/parents/"
+        if self.path.startswith(prefix):
+            filename = self.path[len(prefix):].split("?", 1)[0]
+            if not re.fullmatch(r"parent_[a-z0-9_]+\.png", filename):
+                self.send_error(HTTPStatus.NOT_FOUND)
+                return
+            image_path = PARENT_IMAGES_DIR / filename
+            try:
+                image = image_path.read_bytes()
+            except OSError:
+                self.send_error(HTTPStatus.NOT_FOUND)
+                return
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", mimetypes.guess_type(filename)[0] or "image/png")
+            self.send_header("Content-Length", str(len(image)))
+            self.end_headers()
+            self.wfile.write(image)
             return
         self.send_error(HTTPStatus.NOT_FOUND)
 

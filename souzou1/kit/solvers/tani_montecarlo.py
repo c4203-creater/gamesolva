@@ -20,10 +20,37 @@ MAX_SIMS = 600
 
 
 def _rollout_action(sim, rng: random.Random):
-    """ロールアウト中の1手を公開状態と公開タイルルールから選ぶ。"""
+    """親選択と通常移動を分けて、ロールアウト中の合法手を選ぶ。"""
     legal = sim.legal_actions()
     if len(legal) == 1:
         return legal[0]
+
+    if not sim.parent_chosen:
+        # gacha_draw後は候補を増やす手と親を選ぶ手が同時に合法になる。
+        # ルートでgacha_drawを評価した後は、増えた候補から親を選んで進行する。
+        choices = [action for action in legal if action.startswith("choose_")]
+        if not choices:
+            return legal[0]
+
+        values = []
+        for action in choices:
+            candidate = sim.clone()
+            candidate.step(action)
+            value = candidate.score() + (candidate.money - candidate.advance_debt) * 0.002
+            if candidate.has_kakomon:
+                value += 10.0
+            if candidate.is_honest:
+                value += 8.0
+            if candidate.raised_hand:
+                value += 10.0
+            if candidate.students <= 4:
+                value -= 15.0
+            if candidate.gpa < 0.6:
+                value -= 25.0
+            values.append((action, value))
+        best_value = max(value for _, value in values)
+        best_choices = [action for action, value in values if value == best_value]
+        return rng.choice(best_choices)
 
     step = sim.step_idx
     lane = sim.lane
@@ -146,7 +173,7 @@ def act(game):
     if len(actions0) == 1:
         return actions0[0]
 
-    if game.step_idx >= TOTAL_STEPS - 2:
+    if game.parent_chosen and game.step_idx >= TOTAL_STEPS - 2:
         return _exact_endgame_action(game, actions0)
 
     # 移動フェーズは先2手（連鎖 Ripple 込み）、親選択フェーズは5親候補を展開
