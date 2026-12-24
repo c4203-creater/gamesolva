@@ -3,12 +3,12 @@
 観測できる先2ステップ（最大 3x3 = 9 経路）を全探索し、終端状態について:
 - 人数・GPA・お金のバランスとゲームオーバー回避
 - 状態フラグ（過去問・授業態度・挙手）の価値
-- 残りステップ数に応じた10ステップ目3レーン（左=人数, 中=GPA, 右=資金）への寄せやすさ
+- 残りステップ数に応じた20ステップ目3レーン（左=人数, 中=GPA, 右=資金）への寄せやすさ
 を静的評価関数で採点して最良の初手を返す。
 """
 from typing import Dict, List, Tuple
 
-TOTAL_STEPS = 10
+TOTAL_STEPS = 20
 ACTION_DELTA = {"left": -1, "stay": 0, "right": 1}
 
 
@@ -19,7 +19,7 @@ def _expected_thesis_potential(
     gpa: float,
     money: int,
 ) -> float:
-    """残りステップから到達可能な10ステップ目の発表レーンを評価する。"""
+    """残りステップから到達可能な20ステップ目の発表レーンを評価する。"""
     rem = TOTAL_STEPS - step_idx
     best = float("-inf")
 
@@ -64,7 +64,7 @@ def _evaluate_state(g) -> float:
     rem = TOTAL_STEPS - g.step_idx
     val = g.students * g.gpa + g.bonus_total
 
-    # 10ステップ目の到達可能レーンへの寄せやすさ
+    # 20ステップ目の到達可能レーンへの寄せやすさ
     val += _expected_thesis_potential(g.step_idx, g.lane, g.students, g.gpa, g.money)
 
     # 危険域（即死・破綻リスク）の抑制とバランス評価
@@ -75,7 +75,7 @@ def _evaluate_state(g) -> float:
     if g.money < 4000:
         val -= (4000 - g.money) * 0.008
 
-    # 状態フラグの価値（10ステップ目に近いほど減衰）
+    # 状態フラグの価値（20ステップ目に近いほど減衰）
     if rem > 1:
         if g.has_kakomon:
             val += 18.0 * (rem / 8.0) + 6.0
@@ -92,7 +92,7 @@ def _evaluate_state(g) -> float:
 
 
 def act(game):
-    # 10ステップ目直前（step == 9）は確定計算で最善レーンを選ぶ
+    # 20ステップ目直前（step == 19）は確定計算で最善レーンを選ぶ
     actions0 = game.legal_actions()
     if game.step_idx == TOTAL_STEPS - 1:
         best_a = actions0[0]

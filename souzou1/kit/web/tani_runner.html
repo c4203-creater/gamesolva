@@ -387,6 +387,220 @@
     justify-content: flex-end;
     padding-top: 8px;
   }
+
+  /* Bright campus play screen: cream panels, clear priority, and pixel edges. */
+  #screenPlay {
+    --panel: #fff9e9;
+    --panel-dark: #fffdf5;
+    --border: #8b795c;
+    --accent: #c56a17;
+    --cyan: #187e86;
+    --green: #28784a;
+    --red: #b83d36;
+    --purple: #784da1;
+    --text: #263443;
+    --muted: #647282;
+    color: var(--text);
+  }
+  #screenPlay .pixel-box {
+    background: linear-gradient(180deg, #fffdf6 0%, #fff8e7 100%);
+    border-color: #897759;
+    box-shadow: 0 4px 0 #c6b99e, 0 7px 16px #26344318;
+  }
+  #screenPlay .stat {
+    min-height: 62px;
+    background: #fffef9;
+    border: 2px solid #d4c6a8;
+    border-bottom: 4px solid var(--stat-color, #d4c6a8);
+    border-radius: 5px;
+    padding: 7px 10px;
+  }
+  #screenPlay .stat:nth-child(1) { --stat-color: #4898a5; }
+  #screenPlay .stat:nth-child(2) { --stat-color: #4898a5; }
+  #screenPlay .stat:nth-child(3) { --stat-color: #5c9a5e; }
+  #screenPlay .stat:nth-child(4) { --stat-color: #d49a37; }
+  #screenPlay .stat:nth-child(5) { --stat-color: #9b76ac; }
+  #screenPlay .stat:nth-child(6) { --stat-color: #d46a50; }
+  #screenPlay .stat-val { color: #263443; font-variant-numeric: tabular-nums; }
+  #screenPlay button {
+    border-color: #768b75;
+    background: #e5efdc;
+    color: #263443;
+    box-shadow: 0 3px 0 #b6c7a8;
+  }
+  #screenPlay button:hover:not(:disabled) { background: #d4e8c8; }
+  #screenPlay button.primary {
+    border-color: #b26720;
+    background: linear-gradient(#f6bd55, #e59a38);
+    color: #402d18;
+  }
+  #screenPlay .badge-bar { justify-content: flex-start; }
+  #screenPlay .ai-bar {
+    border-color: #d7c9aa;
+    background: #f8f1de;
+    padding: 9px;
+    border-radius: 4px;
+  }
+  .play-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(330px, .9fr);
+    align-items: start;
+    gap: 12px;
+  }
+  .play-course-column { min-width: 0; }
+  .combo-panel {
+    position: sticky;
+    top: 10px;
+    display: grid;
+    gap: 9px;
+    max-height: calc(100vh - 20px);
+    overflow: auto;
+  }
+  .panel-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    color: #384d42;
+    font-size: 17px;
+    font-weight: 900;
+  }
+  .panel-kicker { color: #75816e; font-size: 11px; font-weight: bold; }
+  .combo-list { display: grid; gap: 8px; }
+  .combo-card {
+    --combo-color: #8795a5;
+    background: #fffefa;
+    border: 2px solid #d5c9af;
+    border-left: 6px solid var(--combo-color);
+    border-radius: 5px;
+    padding: 9px 10px;
+    box-shadow: 0 2px 0 #e4dac5;
+  }
+  .combo-card.is-progress { --combo-color: #d38b22; background: #fff7d9; }
+  .combo-card.is-complete { --combo-color: #43895e; background: #e9f7e8; }
+  .combo-card.is-reset { --combo-color: #c4554d; background: #fff0eb; }
+  .combo-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .combo-name { color: #2e3e4a; font-size: 13px; font-weight: 900; }
+  .combo-status {
+    flex: none;
+    border-radius: 999px;
+    background: var(--combo-color);
+    color: white;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: bold;
+  }
+  .combo-steps { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+  .combo-step {
+    border: 1px solid #c8c4b7;
+    background: #f1f1e9;
+    color: #58616b;
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 10px;
+    line-height: 1.3;
+  }
+  .combo-step.is-done { color: #245c3b; background: #d8efdb; border-color: #76a881; }
+  .combo-step.is-next { color: #49310b; background: #ffd978; border: 2px solid #b87518; font-weight: 900; }
+  .combo-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-top: 6px; color: #52606a; font-size: 10px; }
+  .combo-boost { color: #715192; }
+  .combo-boost.active { color: #196943; font-weight: 900; }
+  .active-effect-card {
+    border: 2px dashed #8f79a8;
+    background: #f5effb;
+    padding: 8px;
+    border-radius: 5px;
+    color: #4c3b5d;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .tile-card {
+    border-radius: 5px;
+    background: #fffdf6;
+    border-color: #ded2b8;
+    box-shadow: 0 2px 0 #e8dfcf;
+  }
+  #screenPlay .tile-head { color: #263443; }
+  #screenPlay .tile-desc { color: #52616d; }
+  #screenPlay #lastEventBanner {
+    max-width: 100%;
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: #eaf3ea;
+    overflow-wrap: anywhere;
+  }
+  .tile-card.reachable { border-color: #d69b39; background: #fff8dc; }
+  .tile-card.blocked { opacity: .58; }
+  .tile-markers { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .combo-marker {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    border: 1px solid #8b6caa;
+    border-radius: 999px;
+    background: #f2eafa;
+    color: #634182;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: bold;
+  }
+  .combo-marker.next { background: #ffdc82; color: #4b3511; border-color: #bd7b1d; }
+  #screenPlay .log-dropdown {
+    border-color: #d5c7a8;
+    border-radius: 5px;
+    background: #fffdf6;
+  }
+  #screenPlay .log-dropdown summary { color: #365b53; }
+  .log-box {
+    background: #f7f5eb;
+    border-color: #d9d2bf;
+    border-radius: 4px;
+    max-height: 260px;
+  }
+  .log-turn { margin: 0 0 7px; }
+  .log-turn-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 0 3px;
+    padding: 3px 7px;
+    background: #e9e4d4;
+    color: #45545b;
+    font-size: 10px;
+    font-weight: 900;
+  }
+  .log-entry {
+    margin: 2px 0;
+    padding: 4px 7px;
+    border-left: 4px solid #92a0aa;
+    background: #fffefa;
+    color: #3f4c55;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  .log-entry.log-action { border-color: #448c91; }
+  .log-entry.log-event { border-color: #d49a37; }
+  .log-entry.log-combo { border-color: #7c58a1; background: #f4edfa; font-weight: bold; }
+  .log-entry.log-combo-progress { border-color: #a68abf; background: #faf7fd; }
+  .log-entry.log-reset { border-color: #c4554d; background: #fff0eb; }
+  .log-entry.log-parent { border-color: #d27136; }
+  .log-entry.log-upkeep { border-color: #679064; }
+  .log-entry.log-status { border-color: #538aa5; }
+  .new-log-pulse { animation: log-pop .45s ease-out; }
+  @keyframes log-pop { 0% { transform: translateY(5px); opacity: .35; } 100% { transform: none; opacity: 1; } }
+  @media (max-width: 1220px) {
+    .play-workspace { grid-template-columns: minmax(0, 1fr); }
+    .combo-panel { position: static; max-height: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .combo-panel > .panel-heading, .combo-panel > .active-effect-card { grid-column: 1 / -1; }
+    .combo-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 620px) {
+    .combo-panel, .combo-list { grid-template-columns: minmax(0, 1fr); }
+    .combo-panel > .panel-heading, .combo-panel > .active-effect-card { grid-column: auto; }
+    #screenPlay .hud-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #screenPlay .badge-bar { align-items: flex-start; }
+    #screenPlay #lastEventBanner { text-align: left; }
+  }
 </style>
 </head>
 <body>
@@ -398,7 +612,7 @@
       <div>
         <div class="title-main">爆増！単位＆学生軍団ランナー ～卒研発表を突破せよ～</div>
         <div style="color:var(--muted); font-size:13px; margin-top:4px;">
-          仲間人数・GPA(0〜4.00)・資金(円)と状態を操り、未来のマップを書き換えながら10ステップ目の卒研発表を突破しよう！
+          仲間人数・GPA(0〜4.00)・資金(円)と状態を操り、未来のマップを書き換えながら20ステップ目の卒研発表を突破しよう！
         </div>
       </div>
 
@@ -505,6 +719,8 @@
       </div>
     </div>
 
+    <div class="play-workspace">
+    <div class="play-course-column">
     <div class="pixel-box course-shell">
       <canvas id="gameCanvas" width="1120" height="620" title="次の手(黄枠のタイル)をクリックして移動できます"></canvas>
 
@@ -541,13 +757,24 @@
         </div>
       </div>
     </div>
+    </div>
+
+    <aside class="pixel-box combo-panel" aria-labelledby="comboPanelTitle">
+      <div class="panel-heading">
+        <span id="comboPanelTitle">🧩 行動コンボ</span>
+        <span class="panel-kicker">順番にマスを選んで完成</span>
+      </div>
+      <div class="combo-list" id="comboList" aria-live="polite"></div>
+      <div class="active-effect-card" id="activeEffectPanel">親の継続効果: -</div>
+    </aside>
+    </div>
 
     <!-- 視界情報と進行ログは下へ -->
     <div class="pixel-box lower-info">
       <div style="font-weight:bold; color:var(--accent); font-size:13px;" id="nextTitle">視界情報</div>
       <div class="horizon-grid" id="tileList"></div>
 
-      <details class="log-dropdown" id="logDropdownPlay">
+      <details class="log-dropdown" id="logDropdownPlay" open>
         <summary>進行ログを開く / 閉じる（クリックで展開）</summary>
         <div class="log-box" id="logBox"></div>
       </details>
@@ -997,6 +1224,7 @@ function renderPlayAll() {
     `<span class="badge ${state.is_honest ? 'b-ok' : 'b-warn'}">態度: ${state.is_honest ? '真面目' : '不良'}</span>`,
     `<span class="badge ${state.has_kakomon ? 'b-gold' : 'b-off'}">過去問: ${state.has_kakomon ? '所持' : 'なし'}</span>`,
     `<span class="badge ${state.raised_hand ? 'b-cyan' : 'b-off'}">挙手: ${state.raised_hand ? '準備OK' : '通常'}</span>`,
+    `<span class="badge b-off">維持費: ${formatYen(state.maintenance_cost)} / 徴収: ${formatYen(state.maintenance_paid)}</span>`,
     `<span class="badge b-off">研:${state.route_study ?? 0} 人:${state.route_social ?? 0} 資:${state.route_money ?? 0}</span>`,
   ];
   document.getElementById("flagBadges").innerHTML = flags.join("");
@@ -1005,8 +1233,81 @@ function renderPlayAll() {
   banner.textContent = state.last_event ? `直前: ${state.last_event.name}（${state.last_event.note}）` : "最初のレーンを選択してください";
 
   renderPlayButtons();
+  renderComboPanel();
   renderTileList();
   renderLogs();
+}
+
+const COMBO_TILE_IDS = {
+  honors: ["evt_library", "evt_library", "evt_hand"],
+  popular: ["evt_senpai", "evt_senpai", "evt_nomikai"],
+  fundraising: ["evt_arbeit", "evt_arbeit", "evt_senpai"],
+  efficient: ["evt_library", "evt_arbeit", "evt_library"],
+};
+const TILE_EMOJI = {
+  prof: "👩‍🏫", evt_library: "📚", evt_senpai: "🤝", evt_nomikai: "🎉",
+  evt_arbeit: "🪙", evt_textbook: "📖", evt_hand: "✋", evt_daihen: "🧑‍🤝‍🧑", pres: "🎓",
+};
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[ch]);
+}
+function tileComboMeta(tileId) {
+  const combos = state.action_combos || [];
+  const matches = combos.filter(combo => (COMBO_TILE_IDS[combo.combo_id] || []).includes(tileId));
+  const next = matches.filter(combo => {
+    const ids = COMBO_TILE_IDS[combo.combo_id] || [];
+    return combo.progress < ids.length && ids[combo.progress] === tileId;
+  });
+  return { matches, next };
+}
+
+function renderComboPanel() {
+  const panel = document.getElementById("comboList");
+  const combos = state.action_combos || [];
+  panel.innerHTML = combos.map(combo => {
+    const ids = COMBO_TILE_IDS[combo.combo_id] || [];
+    const note = state.last_event && state.last_event.step === state.step
+      ? String(state.last_event.note || "") : "";
+    const completed = note.includes(`コンボ完成: ${combo.name}`);
+    const reset = note.includes(`${combo.name} 失敗`);
+    const progress = Number(combo.progress || 0);
+    const stateClass = completed ? "is-complete" : (reset ? "is-reset" : (progress ? "is-progress" : "is-ready"));
+    const status = completed ? "完成" : (reset ? "リセット" : (progress ? "進行中" : "未開始"));
+    const shownProgress = completed ? ids.length : progress;
+    const nextAction = completed ? "完成しました" : (combo.next_action || "-");
+    const activeParents = new Set((state.active_parent_effects || []).map(effect => effect.parent_id));
+    const boosts = combo.parent_boosts || [];
+    const boostHtml = boosts.length ? boosts.map(boost =>
+      `<span class="combo-boost ${activeParents.has(boost.parent_id) ? "active" : ""}">${escapeHtml(boost.parent_label)}: ${escapeHtml(boost.reward)}${activeParents.has(boost.parent_id) ? "（有効）" : ""}</span>`
+    ).join("<br>") : "親強化なし";
+    const steps = (combo.actions || []).map((action, index) => {
+      const done = completed || index < progress;
+      const isNext = !completed && index === progress;
+      return `<span class="combo-step ${done ? "is-done" : ""} ${isNext ? "is-next" : ""}">${index + 1}. ${escapeHtml(action)}</span>`;
+    }).join("");
+    return `<article class="combo-card ${stateClass}" data-combo="${escapeHtml(combo.combo_id)}">
+      <div class="combo-top"><span class="combo-name">${escapeHtml(combo.name)}</span>
+        <span class="combo-status">${status} ${shownProgress}/${ids.length}</span></div>
+      <div class="combo-steps">${steps}</div>
+      <div class="combo-meta"><span>次: <b>${escapeHtml(nextAction)}</b></span><span>報酬: ${escapeHtml(combo.reward)}</span></div>
+      <div class="combo-meta combo-boost-wrap"><span>親強化:</span><span class="combo-boost-list">${boostHtml}</span></div>
+    </article>`;
+  }).join("");
+
+  const effectPanel = document.getElementById("activeEffectPanel");
+  const effects = state.active_parent_effects || [];
+  if (!effects.length) {
+    effectPanel.textContent = state.parent_chosen
+      ? "親の継続効果は終了しました。コンボの基本報酬は引き続き有効です。"
+      : "親を選ぶと、コンボ報酬を強化する継続効果が有効になります。";
+  } else {
+    effectPanel.innerHTML = `<b>✨ 有効な親効果</b><br>` + effects.map(effect =>
+      `${escapeHtml(effect.name)} — 残り${effect.remaining_turns}ターン<br>` +
+      `連携: ${escapeHtml(effect.synergy_condition || "-")} → ${escapeHtml(effect.synergy_reward || "-")}`
+    ).join("<br>");
+  }
 }
 
 function renderPlayButtons() {
@@ -1026,7 +1327,11 @@ function renderPlayButtons() {
       sub.textContent = "レーン外";
     } else if (row0[m.target]) {
       const t = row0[m.target];
-      sub.textContent = t.cost_money > state.money ? `${t.name} (資金不足)` : `${t.name} | ${t.summary}`;
+      const meta = tileComboMeta(t.tile_id);
+      const next = meta.next.map(combo => combo.name).join(" / ");
+      sub.textContent = t.cost_money > state.money
+        ? `${t.name}（資金不足）`
+        : `${t.name} | ${t.summary}${next ? ` | ★コンボ次: ${next}` : (meta.matches.length ? " | コンボ行動" : "")}`;
     } else {
       sub.textContent = "-";
     }
@@ -1052,12 +1357,20 @@ function renderTileList() {
     row.forEach((tile, li) => {
       const reachable = offset === 0 && Math.abs(li - state.lane) <= 1;
       const blocked = offset === 0 && tile.cost_money > state.money;
-      const cls = blocked ? "tile-card blocked" : (reachable ? "tile-card reachable" : "tile-card");
+      const meta = tileComboMeta(tile.tile_id);
+      const cls = (blocked ? "tile-card blocked" : (reachable ? "tile-card reachable" : "tile-card")) +
+        (meta.next.length ? " combo-next-tile" : (meta.matches.length ? " combo-relevant" : ""));
       const kindBadge = tile.kind === "prof" ? "先生" : (tile.kind === "pres" ? "卒研" : "行動");
+      const icon = TILE_EMOJI[tile.tile_id] || TILE_EMOJI[tile.kind] || "✨";
+      const markers = meta.matches.map(combo => {
+        const isNext = meta.next.some(next => next.combo_id === combo.combo_id);
+        return `<span class="combo-marker ${isNext ? "next" : ""}">${isNext ? "★ 次" : "◇"} ${escapeHtml(combo.name)}</span>`;
+      }).join("");
       html.push(
         `<div class="${cls}">` +
-        `<div class="tile-head"><span>Step${sNum} [${lanes[li]}] ${tile.name}</span><span>${kindBadge}</span></div>` +
-        `<div class="tile-desc">${tile.summary}</div>` +
+        `<div class="tile-head"><span><span class="tile-icon">${icon}</span> Step${sNum} [${lanes[li]}] ${escapeHtml(tile.name)}</span><span>${kindBadge}</span></div>` +
+        `<div class="tile-desc"><b>効果</b> · ${escapeHtml(tile.summary)}</div>` +
+        (markers ? `<div class="tile-markers">${markers}</div>` : "") +
         `</div>`
       );
     });
@@ -1067,9 +1380,49 @@ function renderTileList() {
 
 function renderLogs() {
   const lines = state.history || [];
-  const html = lines.length ? lines.map(x => `<div>・${x}</div>`).join("") : "<div style='color:var(--muted);'>まだ行動していません</div>";
-  document.getElementById("logBox").innerHTML = html;
-  document.getElementById("resultLogBox").innerHTML = html;
+  if (!lines.length) {
+    document.getElementById("logBox").innerHTML = "<div style='color:var(--muted);'>まだ行動していません</div>";
+    document.getElementById("resultLogBox").innerHTML = "<div style='color:var(--muted);'>まだ行動していません</div>";
+    return;
+  }
+  const groups = [];
+  lines.forEach((line, index) => {
+    const text = String(line);
+    const turn = text.match(/^Step\s+(\d+)/);
+    const groupKey = turn ? `Step ${turn[1]}` : "親ガチャ・準備";
+    let group = groups[groups.length - 1];
+    if (!group || group.key !== groupKey) {
+      group = { key: groupKey, entries: [] };
+      groups.push(group);
+    }
+    let kind = "action", icon = "🧭";
+    if (text.includes("コンボ完成")) { kind = "combo"; icon = "🏆"; }
+    else if (text.includes("コンボ") && (text.includes("リセット") || text.includes("失敗"))) { kind = "reset"; icon = "↩️"; }
+    else if (text.includes("コンボ")) { kind = "combo-progress"; icon = "🧩"; }
+    else if (text.includes("遅延イベント") || text.includes("ランダムイベント")) { kind = "event"; icon = "✨"; }
+    else if (text.includes("親ガチャ") || text.includes("継続効果")) { kind = "parent"; icon = "🎴"; }
+    else if (text.includes("維持費")) { kind = "upkeep"; icon = "🪙"; }
+    else if (text.includes("GPA") || text.includes("人数+") || text.includes("資金+")) { kind = "status"; icon = "📊"; }
+    group.entries.push({ text, kind, icon, index });
+  });
+  const html = groups.map(group =>
+    `<section class="log-turn"><div class="log-turn-head">${escapeHtml(group.key)}</div>` +
+    group.entries.map(entry =>
+      `<div class="log-entry log-${entry.kind}" data-log-index="${entry.index}"><span aria-hidden="true">${entry.icon}</span> ${escapeHtml(entry.text)}</div>`
+    ).join("") + "</section>"
+  ).join("");
+  const logBox = document.getElementById("logBox");
+  const resultLogBox = document.getElementById("resultLogBox");
+  const lastLine = lines[lines.length - 1];
+  const isNew = lastLine !== window.lastRenderedLogLine;
+  logBox.innerHTML = html;
+  resultLogBox.innerHTML = html;
+  if (isNew) {
+    logBox.querySelector(`.log-entry[data-log-index="${lines.length - 1}"]`)?.classList.add("new-log-pulse");
+    window.lastRenderedLogLine = lastLine;
+  }
+  logBox.scrollTop = logBox.scrollHeight;
+  resultLogBox.scrollTop = resultLogBox.scrollHeight;
 }
 
 /* ==================== コース Canvas 描画（フルワイド・レール内情報・人数比例） ==================== */
@@ -1145,30 +1498,30 @@ function drawCourseCanvas() {
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // 背景（夜キャンパス）
-  px(ctx, 0, 0, 1120, 620, "#0b0f1e");
-  px(ctx, 30, 0, 1060, 620, "#141a32");
+  // 背景（明るい昼キャンパス）
+  px(ctx, 0, 0, 1120, 620, "#b8dfeb");
+  px(ctx, 30, 0, 1060, 620, "#d8efdc");
 
   // 3レーン道路
   for (let i = 0; i < 3; i++) {
     const rx = 50 + i * 345;
-    px(ctx, rx, 0, 330, 620, "#1c2444");
+    px(ctx, rx, 0, 330, 620, "#f2e4c0");
     // レーンラベル上部
-    ctx.fillStyle = "rgba(154, 165, 214, 0.25)";
+    ctx.fillStyle = "rgba(65, 91, 91, 0.35)";
     ctx.font = "bold 12px monospace";
     ctx.textAlign = "center";
     ctx.fillText(["LEFT (0)", "CENTER (1)", "RIGHT (2)"][i], rx + 165, 608);
   }
   // 道路白線アニメ
-  ctx.fillStyle = "#4c598c";
+  ctx.fillStyle = "#9cb1a1";
   for (let y = (animTick * 2.5) % 44 - 44; y < 620; y += 44) {
     ctx.fillRect(386, y, 5, 22);
     ctx.fillRect(731, y, 5, 22);
   }
 
   // 最上段：視界外フォグ
-  px(ctx, 30, 0, 1060, 48, "#080b15");
-  ctx.fillStyle = "#7c89bd";
+  px(ctx, 30, 0, 1060, 48, "#577b86");
+  ctx.fillStyle = "#fff8d9";
   ctx.font = "bold 14px monospace";
   ctx.textAlign = "center";
   if (state && state.step + 3 <= 20) {
@@ -1188,7 +1541,7 @@ function drawCourseCanvas() {
       const stepNum = state.step + 1 + offset;
       const isRippledRow = (stepNum === rippleHighlightStep && rippleHighlightTicks > 0);
 
-      ctx.fillStyle = offset === 0 ? "#ffd166" : "#5ce1e6";
+      ctx.fillStyle = offset === 0 ? "#a6610e" : "#187e86";
       ctx.font = "bold 13px monospace";
       ctx.textAlign = "left";
       ctx.fillText(
@@ -1205,14 +1558,14 @@ function drawCourseCanvas() {
         const actionName = li < state.lane ? "left" : (li === state.lane ? "stay" : "right");
         const isHinted = offset === 0 && hintedAction === actionName;
 
-        let border = offset === 0 ? "#475569" : "#2f5f75";
+        let border = offset === 0 ? "#9ba995" : "#5f9ca5";
         if (reachable) border = "#ffd166";
         if (isRippledRow) border = animTick % 12 < 6 ? "#5ce1e6" : "#facc15";
         if (isHinted) border = "#5ce1e6";
         if (blocked) border = "#ef4444";
 
         px(ctx, bx, y, bw, h, border);
-        px(ctx, bx + 4, y + 4, bw - 8, h - 8, blocked ? "#2a141c" : (reachable ? "#131b36" : "#0f152a"));
+        px(ctx, bx + 4, y + 4, bw - 8, h - 8, blocked ? "#f8ded7" : (reachable ? "#fffef6" : "#edf5e9"));
 
         if (offset === 0 && reachable && !blocked) {
           tileHitboxes.push({ x: bx, y, w: bw, h, action: actionName });
@@ -1221,23 +1574,34 @@ function drawCourseCanvas() {
         // アイコン＋名前（上半分）
         drawTileIcon(bx + 36, y + 32, tile);
         ctx.textAlign = "left";
-        ctx.fillStyle = blocked ? "#fca5a5" : "#f8fafc";
+        ctx.fillStyle = blocked ? "#a73e36" : "#263443";
         ctx.font = "bold 15px monospace";
         ctx.fillText(tile.name, bx + 64, y + 30);
 
         // 種類タグ（右上）
         const tag = blocked ? "資金不足" : (tile.kind === "prof" ? "先生" : (tile.kind === "pres" ? "卒研発表" : "イベント"));
-        ctx.fillStyle = blocked ? "#ff6b6b" : (tile.kind === "prof" ? "#93c5fd" : (tile.kind === "pres" ? "#fde047" : "#6ee7b7"));
+        ctx.fillStyle = blocked ? "#a73e36" : (tile.kind === "prof" ? "#376b9a" : (tile.kind === "pres" ? "#a56e13" : "#28784a"));
         ctx.font = "bold 12px monospace";
         ctx.fillText(`[${tag}]`, bx + 64, y + 48);
 
+        const comboMeta = tileComboMeta(tile.tile_id);
+        if (comboMeta.matches.length) {
+          const isNext = comboMeta.next.length > 0;
+          ctx.fillStyle = isNext ? "#f2bd45" : "#9879b0";
+          ctx.fillRect(bx + bw - 28, y + 8, 18, 18);
+          ctx.fillStyle = "#fffdf6";
+          ctx.font = "bold 12px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(isNext ? "★" : "◇", bx + bw - 19, y + 22);
+        }
+
         // 効果詳細をレール内に直接表示！（視線移動ゼロ）
-        px(ctx, bx + 10, y + 58, bw - 20, h - 68, "#0a0e1d");
-        const summaryLines = wrapLines(tile.summary, 24);
-        ctx.fillStyle = blocked ? "#fca5a5" : "#dbeafe";
-        ctx.font = "12px monospace";
+        px(ctx, bx + 10, y + 62, bw - 20, h - 72, "#f4f0e3");
+        const summaryLines = wrapLines(tile.summary, 22);
+        ctx.fillStyle = blocked ? "#a73e36" : "#475561";
+        ctx.font = "13px monospace";
         summaryLines.forEach((ln, idx) => {
-          ctx.fillText(ln, bx + 16, y + 77 + idx * 18);
+          ctx.fillText(ln, bx + 16, y + 84 + idx * 18);
         });
       });
     });
@@ -1280,9 +1644,9 @@ function drawCourseCanvas() {
     }
 
     // 人数・所持金のライブバッジ（主人公直下）
-    ctx.fillStyle = "rgba(10, 13, 25, 0.85)";
+    ctx.fillStyle = "rgba(255, 252, 235, 0.92)";
     ctx.fillRect(pxCenter - 135, pyCenter + 18, 270, 20);
-    ctx.fillStyle = "#ffd166";
+    ctx.fillStyle = "#6d4b1c";
     ctx.font = "bold 12px monospace";
     ctx.textAlign = "center";
     ctx.fillText(`軍団: ${state.students}人  |  所持金: ${formatYen(state.money)}`, pxCenter, pyCenter + 32);

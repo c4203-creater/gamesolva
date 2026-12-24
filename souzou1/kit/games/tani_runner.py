@@ -117,6 +117,129 @@ PARENT_LONG_EFFECTS: Dict[str, Dict[str, object]] = {
     "parent_n": {"effect_id": "saving_habit", "name": "堅実な仕送り", "summary": "毎ターン資金+400円", "money": 400, "duration": 5},
 }
 
+# 継続効果が有効なターンに条件マスへ進むと、通常効果とは別に一度だけ加算する。
+# 追加量は小さく保ち、親ごとに異なる行動を選ぶ理由を作る。
+PARENT_SYNERGY_REWARDS: Dict[str, Dict[str, object]] = {
+    "parent_ssr": {
+        "trigger_tiles": ("evt_arbeit",),
+        "condition": "バイトに行く",
+        "reward": {"money": 500},
+        "summary": "資金+500円",
+    },
+    "parent_sr": {
+        "trigger_tiles": ("evt_library",),
+        "condition": "図書館で自習",
+        "reward": {"gpa": 0.03, "bonus": 5},
+        "summary": "GPA+0.03・ボーナス+5",
+    },
+    "parent_youkya": {
+        "trigger_tiles": ("evt_senpai",),
+        "condition": "先輩と仲良くなる",
+        "reward": {"students": 2},
+        "summary": "学生+2人",
+    },
+    "parent_gariben": {
+        "trigger_tiles": ("prof_ari",),
+        "condition": "有○先生のテストを受ける",
+        "reward": {"bonus": 12},
+        "summary": "ボーナス+12",
+    },
+    "parent_n": {
+        "trigger_tiles": ("prof_moro",),
+        "condition": "諸○先生のオンデマンド講義を受ける",
+        "reward": {"money": 500},
+        "summary": "資金+500円",
+    },
+}
+
+COMBO_ACTION_LABELS: Dict[str, str] = {
+    "evt_library": "勉強（図書館で自習）",
+    "evt_hand": "挙手",
+    "evt_senpai": "交流（先輩と仲良くなる）",
+    "evt_nomikai": "サークル（飲み会に行く）",
+    "evt_arbeit": "アルバイト",
+    "evt_textbook": "課金教材",
+    "prof_katsu": "勝○先生（大人数）",
+    "prof_ashi": "芦○先生（少人数）",
+    "prof_ue": "上○先生（境界）",
+    "prof_ari": "有○先生（テスト）",
+    "prof_i": "伊○○先生（態度）",
+    "prof_hosano": "H○san○先生（挙手）",
+    "prof_tsune": "常○先生（巡回）",
+    "prof_ku": "久○先生（過去問）",
+    "prof_saga": "嵯○先生（傾向変更）",
+    "prof_moro": "諸○先生（オンデマ）",
+    "prof_ki": "木○先生（救済）",
+}
+
+ACTION_COMBOS: Dict[str, Dict[str, object]] = {
+    "honors": {
+        "name": "優等生ルート",
+        "actions": ("evt_library", "evt_library", "evt_hand"),
+        "reward": {"gpa": 0.12},
+        "reward_summary": "GPA+0.12",
+    },
+    "popular": {
+        "name": "人気者ルート",
+        "actions": ("evt_senpai", "evt_senpai", "evt_nomikai"),
+        "reward": {"students": 4},
+        "reward_summary": "学生+4人",
+    },
+    "fundraising": {
+        "name": "資金調達ルート",
+        "actions": ("evt_arbeit", "evt_arbeit", "evt_senpai"),
+        "reward": {"money": 1500},
+        "reward_summary": "資金+1,500円",
+    },
+    "efficient": {
+        "name": "効率重視ルート",
+        "actions": ("evt_library", "evt_arbeit", "evt_library"),
+        "reward": {"gpa": 0.08, "money": 700},
+        "reward_summary": "GPA+0.08・資金+700円",
+    },
+    "honors_teacher": {
+        "name": "優等生・先生",
+        "actions": ("evt_library", "prof_ari", "evt_hand"),
+        "reward": {"gpa": 0.06, "bonus": 10},
+        "reward_summary": "GPA+0.06・ボーナス+10",
+    },
+    "popular_teacher": {
+        "name": "人気者・先生",
+        "actions": ("evt_senpai", "prof_moro", "evt_nomikai"),
+        "reward": {"students": 2},
+        "reward_summary": "学生+2人",
+    },
+    "fundraising_teacher": {
+        "name": "資金調達・先生",
+        "actions": ("evt_arbeit", "prof_ue", "evt_arbeit"),
+        "reward": {"money": 800},
+        "reward_summary": "資金+800円",
+    },
+    "efficient_teacher": {
+        "name": "効率重視・先生",
+        "actions": ("evt_hand", "prof_hosano", "evt_library"),
+        "reward": {"gpa": 0.04, "money": 300},
+        "reward_summary": "GPA+0.04・資金+300円",
+    },
+}
+
+# 親の継続効果がコンボ完成時に有効なら、該当コンボへ追加強化を加える。
+PARENT_COMBO_BOOSTS: Dict[str, Dict[str, object]] = {
+    "parent_ssr": {"combo_id": "fundraising", "reward": {"money": 500}, "summary": "資金+500円"},
+    "parent_sr": {"combo_id": "honors", "reward": {"gpa": 0.05}, "summary": "GPA+0.05"},
+    "parent_youkya": {"combo_id": "popular", "reward": {"students": 2}, "summary": "学生+2人"},
+    "parent_gariben": {"combo_id": "honors", "reward": {"bonus": 8}, "summary": "ボーナス+8"},
+    "parent_n": {"combo_id": "efficient", "reward": {"money": 300}, "summary": "資金+300円"},
+}
+
+# 追加した先生コンボにも既存の親効果を拡張し、元の4コンボ強化はそのまま保つ。
+PARENT_EXTRA_COMBO_BOOSTS: Dict[str, Dict[str, object]] = {
+    "parent_sr": {"combo_id": "honors_teacher", "reward": {"gpa": 0.03}, "summary": "GPA+0.03"},
+    "parent_youkya": {"combo_id": "popular_teacher", "reward": {"students": 1}, "summary": "学生+1人"},
+    "parent_ssr": {"combo_id": "fundraising_teacher", "reward": {"money": 300}, "summary": "資金+300円"},
+    "parent_n": {"combo_id": "efficient_teacher", "reward": {"money": 200}, "summary": "資金+200円"},
+}
+
 ROUTE_LABELS: Dict[str, str] = {
     "balanced": "均衡",
     "study": "研究",
@@ -380,6 +503,8 @@ class Game(GameBase):
         self.pending_events: List[Dict[str, object]] = []
         self.last_turn_random_event: Optional[Dict[str, object]] = None
         self.next_delayed_event_id: int = 1
+        self.combo_progress: Dict[str, int] = {combo_id: 0 for combo_id in ACTION_COMBOS}
+        self.combo_last_step: Dict[str, int] = {combo_id: -1 for combo_id in ACTION_COMBOS}
 
         # 視界制限: 先2ステップ (step 1 と step 2) のみ生成して公開
         self.visible_rows: List[List[str]] = [
@@ -388,11 +513,16 @@ class Game(GameBase):
         ]
 
     def clone(self) -> "Game":
-        """先読み用コピーではイベント乱数の今後の列を隠す。"""
+        """先読み用コピーではガチャ・イベント乱数の今後の列を隠す。"""
         import random
         clone = super().clone()
-        masked_seed = (self.seed ^ (0x2D91B7A3 + self.step_idx)) & 0xFFFFFFFF
+        course_seed = (self.seed ^ (0x6C8E9CF5 + self.step_idx + 1)) & 0xFFFFFFFF
+        clone.rng = random.Random(course_seed)
+        clone.course_rng = clone.rng
+        masked_seed = (self.seed ^ (0x2D91B7A3 + self.step_idx + 1)) & 0xFFFFFFFF
         clone.event_rng = random.Random(masked_seed)
+        gacha_seed = (self.seed ^ 0x5A17C0DE ^ ((self.gacha_count + 1) * 0x9E3779B1)) & 0xFFFFFFFF
+        clone.gacha_rng = random.Random(gacha_seed)
         return clone
 
     def current_route(self) -> str:
@@ -736,6 +866,9 @@ class Game(GameBase):
                     "summary": p.summary,
                     "long_effect": PARENT_LONG_EFFECTS[p.parent_id]["summary"],
                     "long_effect_duration": PARENT_LONG_EFFECTS[p.parent_id]["duration"],
+                    "synergy_condition": PARENT_SYNERGY_REWARDS[p.parent_id]["condition"],
+                    "synergy_reward": PARENT_SYNERGY_REWARDS[p.parent_id]["summary"],
+                    "combo_boost": PARENT_COMBO_BOOSTS[p.parent_id]["summary"],
                 }
                 for p in PARENTS.values()
             ],
@@ -749,7 +882,10 @@ class Game(GameBase):
                  "is_honest": PARENTS[pid].is_honest, "raised_hand": PARENTS[pid].raised_hand,
                  "summary": PARENTS[pid].summary,
                  "long_effect": PARENT_LONG_EFFECTS[pid]["summary"],
-                 "long_effect_duration": PARENT_LONG_EFFECTS[pid]["duration"]}
+                 "long_effect_duration": PARENT_LONG_EFFECTS[pid]["duration"],
+                 "synergy_condition": PARENT_SYNERGY_REWARDS[pid]["condition"],
+                 "synergy_reward": PARENT_SYNERGY_REWARDS[pid]["summary"],
+                 "combo_boost": PARENT_COMBO_BOOSTS[pid]["summary"]}
                 for i, pid in enumerate(self.gacha_candidates)
             ],
             "settlement_money": self.money - self.advance_debt if self.done() else None,
@@ -767,7 +903,15 @@ class Game(GameBase):
             "thesis_bonus": self.thesis_bonus,
             "thesis_passed": self.thesis_passed,
             "thesis_conditions": dict(self.thesis_conditions),
-            "active_parent_effects": [dict(effect) for effect in self.active_parent_effects],
+            "active_parent_effects": [
+                {
+                    **dict(effect),
+                    "synergy_condition": PARENT_SYNERGY_REWARDS[str(effect["parent_id"])]["condition"],
+                    "synergy_reward": PARENT_SYNERGY_REWARDS[str(effect["parent_id"])]["summary"],
+                }
+                for effect in self.active_parent_effects
+            ],
+            "action_combos": self._combo_observations(),
             "route_study": self.route_study,
             "route_social": self.route_social,
             "route_money": self.route_money,
@@ -975,6 +1119,16 @@ class Game(GameBase):
 
         # ゲームオーバー判定
         self._update_gameover_reason()
+        combo_note = ""
+        if self.gameover_reason is None:
+            combo_note = self._advance_action_combos(tile_id)
+            if combo_note:
+                note = f"{note} / {combo_note}"
+        synergy_note = ""
+        if self.gameover_reason is None:
+            synergy_note = self._apply_parent_synergy_reward(tile_id)
+            if synergy_note:
+                note = f"{note} / {synergy_note}"
 
         if self.gameover_reason is not None:
             cancellation_note = self._cancel_pending_events()
@@ -1145,7 +1299,30 @@ class Game(GameBase):
         effect = dict(spec)
         effect["parent_id"] = parent_id
         effect["remaining_turns"] = int(spec["duration"])
+        effect["last_synergy_step"] = -1
         self.active_parent_effects.append(effect)
+
+    def _apply_parent_synergy_reward(self, tile_id: str) -> str:
+        """有効な親効果の条件を満たしたターンに追加報酬を一度だけ加算する。"""
+        notes: List[str] = []
+        for effect in self.active_parent_effects:
+            parent_id = str(effect["parent_id"])
+            synergy = PARENT_SYNERGY_REWARDS[parent_id]
+            if (
+                int(effect["remaining_turns"]) <= 0
+                or int(effect.get("last_synergy_step", -1)) == self.step_idx
+                or tile_id not in synergy["trigger_tiles"]
+            ):
+                continue
+
+            reward = synergy["reward"]
+            self.students += int(reward.get("students", 0))
+            self.gpa = round(min(MAX_GPA, self.gpa + float(reward.get("gpa", 0.0))), 2)
+            self.money += int(reward.get("money", 0))
+            self.bonus_total += int(reward.get("bonus", 0))
+            effect["last_synergy_step"] = self.step_idx
+            notes.append(f"親効果連携報酬（{synergy['condition']}）: {synergy['summary']}")
+        return " / ".join(notes)
 
     def _apply_parent_long_effects(self) -> str:
         """各ターン終了時に全効果を加算適用し、残りターンを1減らす。"""
@@ -1171,6 +1348,88 @@ class Game(GameBase):
             self.has_kakomon = False
             return True
         return False
+
+    def _combo_observations(self) -> List[Dict[str, object]]:
+        """全コンボの公開手順と現在の進捗を返す。"""
+        result: List[Dict[str, object]] = []
+        parent_boosts = list(PARENT_COMBO_BOOSTS.items()) + list(PARENT_EXTRA_COMBO_BOOSTS.items())
+        for combo_id, combo in ACTION_COMBOS.items():
+            actions = tuple(combo["actions"])
+            progress = self.combo_progress[combo_id]
+            next_action = actions[progress] if progress < len(actions) else None
+            result.append({
+                "combo_id": combo_id,
+                "name": combo["name"],
+                "actions": [COMBO_ACTION_LABELS[action] for action in actions],
+                "action_ids": list(actions),
+                "progress": progress,
+                "length": len(actions),
+                "next_action": COMBO_ACTION_LABELS[next_action] if next_action else None,
+                "reward": combo["reward_summary"],
+                "parent_boosts": [
+                    {
+                        "parent_id": parent_id,
+                        "parent_label": PARENTS[parent_id].label,
+                        "reward": boost["summary"],
+                    }
+                    for parent_id, boost in parent_boosts
+                    if boost["combo_id"] == combo_id
+                ],
+            })
+        return result
+
+    def _apply_combo_reward(self, combo_id: str) -> str:
+        """コンボの基本報酬と有効中の親による強化を別々に加算する。"""
+        combo = ACTION_COMBOS[combo_id]
+        reward = combo["reward"]
+        self.students += int(reward.get("students", 0))
+        self.gpa = round(min(MAX_GPA, self.gpa + float(reward.get("gpa", 0.0))), 2)
+        self.money += int(reward.get("money", 0))
+        self.bonus_total += int(reward.get("bonus", 0))
+        notes = [str(combo["reward_summary"])]
+
+        for effect in self.active_parent_effects:
+            if int(effect["remaining_turns"]) <= 0:
+                continue
+            parent_id = str(effect["parent_id"])
+            boosts = [PARENT_COMBO_BOOSTS[parent_id]]
+            if parent_id in PARENT_EXTRA_COMBO_BOOSTS:
+                boosts.append(PARENT_EXTRA_COMBO_BOOSTS[parent_id])
+            for boost in boosts:
+                if boost["combo_id"] != combo_id:
+                    continue
+                bonus = boost["reward"]
+                self.students += int(bonus.get("students", 0))
+                self.gpa = round(min(MAX_GPA, self.gpa + float(bonus.get("gpa", 0.0))), 2)
+                self.money += int(bonus.get("money", 0))
+                self.bonus_total += int(bonus.get("bonus", 0))
+                notes.append(f"親効果強化: {boost['summary']}")
+        return " / ".join(notes)
+
+    def _advance_action_combos(self, tile_id: str) -> str:
+        """今ターンの選択マスで各コンボを独立して1回だけ進める。"""
+        notes: List[str] = []
+        for combo_id, combo in ACTION_COMBOS.items():
+            if self.combo_last_step[combo_id] == self.step_idx:
+                continue
+            self.combo_last_step[combo_id] = self.step_idx
+            actions = tuple(combo["actions"])
+            progress = self.combo_progress[combo_id]
+            expected = actions[progress]
+            if tile_id == expected:
+                progress += 1
+                if progress == len(actions):
+                    reward_note = self._apply_combo_reward(combo_id)
+                    notes.append(f"コンボ完成: {combo['name']} -> {reward_note}")
+                    progress = 0
+                else:
+                    next_label = COMBO_ACTION_LABELS[actions[progress]]
+                    notes.append(f"{combo['name']} 進捗 {progress}/{len(actions)}、次: {next_label}")
+            elif progress:
+                notes.append(f"{combo['name']} 失敗、進捗をリセット")
+                progress = 0
+            self.combo_progress[combo_id] = progress
+        return " / ".join(notes)
 
     def _apply_tile(self, tile_id: str) -> str:
         # --- 11タイプの先生 ---
@@ -1383,7 +1642,9 @@ class Game(GameBase):
             lines.append(f" 直前: {self.history[-1]}")
         if self.active_parent_effects:
             effects_text = " / ".join(
-                f"{effect['name']}: {effect['summary']}、残り{effect['remaining_turns']}ターン"
+                f"{effect['name']}: {effect['summary']}、残り{effect['remaining_turns']}ターン / "
+                f"連携条件: {PARENT_SYNERGY_REWARDS[str(effect['parent_id'])]['condition']} -> "
+                f"{PARENT_SYNERGY_REWARDS[str(effect['parent_id'])]['summary']}"
                 for effect in self.active_parent_effects
             )
             lines.append(f" 継続効果: {effects_text}")
@@ -1411,9 +1672,32 @@ class Game(GameBase):
             for i, parent_id in enumerate(self.gacha_candidates):
                 p = PARENTS[parent_id]
                 effect = PARENT_LONG_EFFECTS[parent_id]
-                lines.append(f"  - choose_{i}: {p.label} | {p.summary} | 継続効果: {effect['summary']} ({effect['duration']}ターン)")
+                synergy = PARENT_SYNERGY_REWARDS[parent_id]
+                lines.append(
+                    f"  - choose_{i}: {p.label} | {p.summary} | "
+                    f"継続効果: {effect['summary']} ({effect['duration']}ターン) | "
+                    f"連携報酬: {synergy['condition']} -> {synergy['summary']} | "
+                    f"コンボ強化: {PARENT_COMBO_BOOSTS[parent_id]['summary']}"
+                )
             lines.append("  - gacha_draw: ガチャを引く")
             lines.append("----------------------------------------------------------------")
+
+        lines.append(" 【行動コンボ】順番にマスへ進むと完成。順番違いでそのコンボの進捗をリセット")
+        for combo_id, combo in ACTION_COMBOS.items():
+            actions = tuple(combo["actions"])
+            progress = self.combo_progress[combo_id]
+            next_action = COMBO_ACTION_LABELS[actions[progress]] if progress < len(actions) else "完成"
+            sequence = " → ".join(COMBO_ACTION_LABELS[action] for action in actions)
+            boosts = [
+                f"{PARENTS[parent_id].label}:{boost['summary']}"
+                for parent_id, boost in PARENT_COMBO_BOOSTS.items()
+                if boost["combo_id"] == combo_id
+            ]
+            lines.append(
+                f"  - {combo['name']} [{progress}/{len(actions)}] 次:{next_action} | "
+                f"手順:{sequence} | 報酬:{combo['reward_summary']} | 親強化:{' / '.join(boosts)}"
+            )
+        lines.append("----------------------------------------------------------------")
 
         for offset, row in enumerate(self.visible_rows):
             s_num = self.step_idx + 1 + offset

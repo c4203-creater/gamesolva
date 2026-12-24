@@ -54,6 +54,7 @@ class SessionStore:
     def _payload(g: Game, seed: Optional[int] = None) -> dict:
         obs = g.observe()
         obs["legal_actions"] = g.legal_actions()
+        obs["history"] = list(g.history)
         if seed is not None:
             obs["seed"] = seed
         return obs

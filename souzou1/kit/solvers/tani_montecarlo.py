@@ -1,22 +1,21 @@
 """ソルバー3: UCB1適応配分＋方策付きモンテカルロ期待値探索型。
 
 ゲームの非公開な内部重み（出現確率やルートバイアス）を複製せず、
-本物の game.clone() と game.step() を使って Step 10 までの未確定展開をシミュレートし、
+本物の game.clone() と game.step() を使って Step 20 までの未確定展開をシミュレートし、
 最終到達スコアの期待値を直接推定して最善手を選ぶ。
 - 探索配分: UCB1 により有望な枝へシミュレーション回数を集中させる。
 - ロールアウト方策: 公開ルール（先生条件・フラグ相性・終盤の発表軸）に基づく
-  ソフト探索方策で終端（Step 10 またはゲームオーバー）まで進める。
-- 終盤最適化: 視界がすべて確定する Step 8 以降は全探索で厳密解を返す。
+  ソフト探索方策で終端（Step 20 またはゲームオーバー）まで進める。
+- 終盤最適化: 最後の2手は全探索で厳密解を返す。
 """
 import math
 import random
-import time
 
-TIME_BUDGET_SEC = 0.062
-TOTAL_STEPS = 10
+TOTAL_STEPS = 20
+EXPLORATION_SEED = 0
 ACTION_DELTA = {"left": -1, "stay": 0, "right": 1}
 UCB_C = 45.0
-MAX_SIMS = 600
+MAX_SIMS = 16
 
 
 def _rollout_action(sim, rng: random.Random):
@@ -62,7 +61,7 @@ def _rollout_action(sim, rng: random.Random):
     hand = sim.raised_hand
     row = sim.visible_rows[0]
 
-    # Step 10 直前（step == 9）は発表ボーナスを厳密計算して最大軸を選ぶ
+    # Step 20 直前（step == 19）は発表ボーナスを厳密計算して最大軸を選ぶ
     if step == TOTAL_STEPS - 1:
         best_a = legal[0]
         best_b = float("-inf")
@@ -167,7 +166,7 @@ def _exact_endgame_action(game, actions0):
     return best_a
 
 
-def act(game):
+def act(game, exploration_seed: int = EXPLORATION_SEED):
     """UCB1 モンテカルロ探索により期待スコア最大の手を返す。"""
     actions0 = game.legal_actions()
     if len(actions0) == 1:
@@ -199,12 +198,11 @@ def act(game):
     n_nodes = len(nodes)
     totals = [0.0] * n_nodes
     counts = [0] * n_nodes
-    rng = random.Random()
-    deadline = time.perf_counter() + TIME_BUDGET_SEC
+    rng = random.Random((game.seed ^ (exploration_seed & 0xFFFFFFFF) ^ (game.step_idx << 16)) & 0xFFFFFFFF)
     total_sims = 0
     min_init = 3
 
-    while time.perf_counter() < deadline or total_sims < n_nodes * min_init:
+    while total_sims < MAX_SIMS:
         if total_sims < n_nodes * min_init:
             idx = total_sims % n_nodes
         else:
@@ -229,9 +227,6 @@ def act(game):
         totals[idx] += sc
         counts[idx] += 1
         total_sims += 1
-        if total_sims >= MAX_SIMS:
-            break
-
     max_c = max(counts)
     min_valid_visits = max(2, max_c // 4)
     best_a0 = actions0[0]

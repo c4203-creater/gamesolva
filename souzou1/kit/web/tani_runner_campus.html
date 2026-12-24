@@ -162,6 +162,91 @@
     overflow: hidden;
     background: #87ceeb;
   }
+  .combo-corner {
+    position:absolute;
+    z-index:8;
+    top:7px;
+    right:7px;
+    width:min(320px,49%);
+    padding:9px 11px;
+    background:rgba(255,253,245,.94);
+    border:2px solid #30435a;
+    border-radius:5px;
+    box-shadow:0 3px 0 #26344988;
+    pointer-events:none;
+  }
+  .combo-corner-row { display:flex; align-items:center; gap:7px; min-height:21px; color:#263b4c; font-size:11px; font-weight:900; white-space:nowrap; }
+  .combo-corner-icon { width:19px; text-align:center; font-size:15px; }
+  .combo-corner-name { flex:1; overflow:hidden; text-overflow:ellipsis; }
+  .combo-dots { display:flex; gap:4px; font-size:15px; letter-spacing:1px; }
+  .combo-dot.done { color:#16834a; }
+  .combo-dot.todo { color:#9ba5ad; }
+  .status-corner {
+    position:absolute;
+    z-index:8;
+    top:7px;
+    left:7px;
+    width:min(300px,49%);
+    padding:10px 12px;
+    border:2px solid #30435a;
+    border-radius:5px;
+    background:rgba(255,253,245,.95);
+    box-shadow:0 3px 0 #26344988;
+    color:#263b4c;
+  }
+  .status-corner h2 { margin:0 0 6px; color:#963b2b; font-size:13px; }
+  .status-main { font-size:11px; font-weight:900; line-height:1.55; }
+  .status-event { max-height:118px; overflow:auto; margin-top:5px; padding-top:4px; border-top:1px solid #cfc5b2; font-size:10px; line-height:1.4; overflow-wrap:anywhere; }
+  .status-event ul { display:grid; gap:3px; margin:4px 0 0; padding-left:17px; }
+  .status-event li { padding-left:1px; }
+  .status-event li.positive { color:#16733e; }
+  .status-event li.negative { color:#b42332; }
+  .status-event li.mixed { color:#93600a; }
+  .status-event li.neutral { color:#46556b; }
+  .next-action-panel { display:grid; grid-template-columns:auto repeat(4,minmax(0,1fr)); align-items:center; gap:6px; padding:7px 9px; }
+  .next-action-title { color:#8f3b2d; font-size:11px; font-weight:900; }
+  .next-action-item { min-width:0; padding:6px 7px; border:1px solid #c6b99c; border-radius:4px; background:#fffdf5; color:#273a4a; font-size:10px; line-height:1.3; }
+  .next-action-item b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .combo-sequence-mini { display:flex; align-items:center; flex-wrap:wrap; gap:2px; margin-top:4px; }
+  .combo-sequence-mini .sequence-chip { padding:2px 3px; border-radius:3px; background:#edf0f2; color:#526071; font-size:8px; line-height:1.2; }
+  .combo-sequence-mini .sequence-chip.teacher { border:1px solid #82a0bc; background:#eaf3fb; color:#24577f; }
+  .combo-sequence-mini .sequence-chip.done { background:#dff1e0; color:#285b38; }
+  .combo-sequence-mini .sequence-chip.next { outline:2px solid #d18b16; background:#ffe08b; color:#49330c; font-weight:900; }
+  .sequence-arrow { color:#9aa4af; font-size:8px; }
+  .next-action-now { display:block; margin-top:4px; color:#17643a; font-weight:900; }
+  .combo-boost-line { display:block; margin-top:3px; color:#72518a; font-size:8px; line-height:1.3; }
+  .tutorial-overlay { position:absolute; inset:0; z-index:16; display:grid; place-items:center; padding:12px; background:#111827aa; }
+  .tutorial-overlay[hidden] { display:none; }
+  .tutorial-card { width:min(430px,100%); max-height:95%; overflow:auto; padding:14px; border:3px solid #f7e6b7; border-radius:7px; background:#fffdf5; color:#283847; box-shadow:0 5px 0 #182337; }
+  .tutorial-card h2 { margin:0 0 8px; color:#963b2b; font-size:16px; }
+  .tutorial-card ol { margin:0 0 12px; padding-left:22px; font-size:12px; line-height:1.7; }
+  .tutorial-card button { display:block; margin-left:auto; }
+  .tile-info-buttons { position:absolute; inset:0; z-index:9; pointer-events:none; }
+  .tile-info-btn {
+    position:absolute;
+    width:20px;
+    height:20px;
+    padding:0;
+    display:grid;
+    place-items:center;
+    border:2px solid #263b4c;
+    border-radius:50%;
+    background:#fffdf5;
+    color:#1c5b85;
+    font:bold 12px/1 system-ui,sans-serif;
+    box-shadow:0 1px 0 #fff;
+    pointer-events:auto;
+    cursor:pointer;
+  }
+  .tile-info-modal { position:absolute; inset:0; z-index:14; display:grid; place-items:center; padding:12px; background:#11182799; }
+  .tile-info-modal[hidden] { display:none; }
+  .tile-info-dialog { width:min(360px,100%); max-height:90%; overflow:auto; padding:13px; border:3px solid #30435a; border-radius:7px; background:#fffdf5; color:#283847; box-shadow:0 5px 0 #182337; }
+  .tile-info-dialog-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+  .tile-info-dialog h2 { margin:0; color:#963b2b; font-size:15px; }
+  .tile-info-close { width:30px; height:30px; padding:0; border:2px solid #30435a; border-radius:4px; background:#f8e9d0; color:#263b4c; font-size:20px; font-weight:bold; line-height:1; }
+  .tile-info-dialog p { margin:0; font-size:13px; line-height:1.6; white-space:pre-wrap; }
+  .flag-pill { display:inline-flex; align-items:center; gap:4px; }
+  .flag-info-btn { width:17px; height:17px; padding:0; border:1px solid currentColor; border-radius:50%; background:#fffdf5; color:#235b7e; font:bold 11px/1 system-ui,sans-serif; cursor:pointer; }
   canvas#campusCanvas {
     width: 100%;
     height: 100%;
@@ -389,9 +474,79 @@
     margin-top: 2px;
   }
 
+  /* カード情報は明るい紙色で統一し、キャンパス背景はそのまま残す。 */
+  .step-log-panel { padding:9px 11px; }
+  .step-log-heading { margin:0 0 7px; color:#8f3b2d; font-size:14px; }
+  .step-log-list {
+    height:clamp(125px,22vh,250px);
+    max-height:250px;
+    overflow:auto;
+    padding:6px;
+    background:#172138;
+    border:2px solid #5c6c94;
+    border-radius:5px;
+    scroll-behavior:smooth;
+  }
+  .step-log-empty { margin:10px; color:#cbd5e1; font-size:11px; }
+  .step-log-group { margin-bottom:7px; }
+  .step-log-title {
+    position:sticky;
+    top:0;
+    z-index:1;
+    padding:4px 7px;
+    border-radius:3px;
+    background:#32415f;
+    color:#fff4c2;
+    font-size:10px;
+    font-weight:bold;
+  }
+  .step-log-items { display:grid; gap:3px; margin:4px 0 0; padding:0 0 0 19px; }
+  .step-log-item { padding:3px 6px; border-left:3px solid #8394ae; background:#202c45; color:#e8edf4; font-size:10px; line-height:1.4; overflow-wrap:anywhere; }
+  .step-log-item.positive { border-color:#4ade80; color:#a7f3b8; }
+  .step-log-item.negative { border-color:#fb7185; color:#fecaca; }
+  .step-log-item.mixed { border-color:#fbbf24; color:#fde68a; }
+  .step-log-item.combo { border-color:#c084fc; color:#e9d5ff; font-weight:bold; }
+  .step-log-item.event { border-color:#38bdf8; color:#bae6fd; }
+  .step-log-item.parent { border-color:#f59e0b; color:#fde68a; }
+  .step-log-item.neutral { border-color:#94a3b8; color:#e2e8f0; }
+  .step-log-item.new-entry { animation:log-in .45s ease-out; }
+  @keyframes log-in { from { opacity:.35; transform:translateY(4px); } to { opacity:1; transform:none; } }
+
   @media (max-width: 820px) {
     .hud-bottom { grid-template-columns: 1fr; }
     .move-btns { justify-content: center; }
+  }
+  @media (max-width: 700px) {
+    body { padding:5px; gap:6px; }
+    .frame { gap:6px; }
+    .hud-top { padding:7px; gap:6px; }
+    .title-tag { width:100%; justify-content:center; font-size:12px; }
+    .stat-row { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+    .stat-box { justify-content:space-between; min-width:0; padding:4px 6px; font-size:10px; }
+    .stat-box b { font-size:12px; }
+    .flag-pill { text-align:center; font-size:10px; }
+    .seed-ctrl { width:100%; justify-content:center; }
+    .hud-bottom { padding:7px; gap:7px; }
+    .msg-log { font-size:11px; }
+    .move-btns { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+    .move-btn { min-width:0; width:100%; padding:6px 3px; font-size:10px; }
+    .move-btn small { font-size:9px; }
+    .step-log-list { max-height:220px; }
+    .status-corner { width:min(250px,49%); top:5px; left:5px; padding:7px 8px; }
+    .status-corner h2 { font-size:11px; margin-bottom:4px; }
+    .status-main { font-size:10px; }
+    .status-event { max-height:98px; font-size:9px; }
+    .next-action-panel { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .next-action-title { grid-column:1 / -1; }
+    .rank-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .result-modal > div:last-child { flex-wrap:wrap; }
+  }
+  @media (max-width: 390px) {
+    .combo-corner { width:min(270px,49%); right:5px; top:5px; padding:7px 8px; }
+    .combo-corner-row { font-size:9px; min-height:17px; gap:4px; }
+    .combo-corner-icon { width:16px; font-size:13px; }
+    .combo-dots { font-size:13px; gap:2px; }
+    .status-corner { width:min(250px,49%); }
   }
 </style>
 </head>
@@ -424,6 +579,17 @@
   <div class="retro-win stage-box" id="stageBox">
     <canvas id="campusCanvas" width="480" height="270"></canvas>
     <canvas id="textOverlayCanvas"></canvas>
+    <section class="status-corner" id="msgLog" aria-label="現在の状況">
+      <h2>📍 現在の状況</h2><div class="status-main">親を選んでゲーム開始</div>
+    </section>
+    <section class="combo-corner" id="comboGrid" aria-label="行動コンボ進捗"></section>
+    <div class="tile-info-buttons" id="tileInfoButtons"></div>
+    <div class="tile-info-modal" id="tileInfoModal" hidden>
+      <div class="tile-info-dialog" role="dialog" aria-modal="true" aria-labelledby="tileInfoTitle">
+        <div class="tile-info-dialog-head"><h2 id="tileInfoTitle"></h2><button class="tile-info-close" id="tileInfoClose" aria-label="閉じる">×</button></div>
+        <p id="tileInfoText"></p>
+      </div>
+    </div>
 
     <!-- Step 0: 親選択ウィンドウ -->
     <div class="overlay hidden" id="parentOverlay">
@@ -458,19 +624,34 @@
         </div>
       </div>
     </div>
+    <div class="tutorial-overlay" id="tutorialOverlay" hidden>
+      <section class="tutorial-card" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+        <h2 id="tutorialTitle">🎓 遊び方</h2>
+        <ol>
+          <li>次の1手の3レーンから、進みたいカードを選びます。カード上のⓘで詳しい効果を確認できます。</li>
+          <li>移動ボタンかカードをタップして行動します。資金不足のカードは選べません。</li>
+          <li>右上のコンボ表示を見ながら、同じルートの行動を順番にそろえましょう。</li>
+          <li>Step 20の卒研発表まで進み、学生数・GPA・資金などでスコアを伸ばします。</li>
+        </ol>
+        <button id="tutorialClose">わかった！</button>
+      </section>
+    </div>
   </div>
 
-  <!-- 下部メッセージ窓＆移動ボタン -->
+  <!-- 下部の移動操作 -->
   <div class="retro-win hud-bottom">
-    <div class="msg-log" id="msgLog">
-      黒髪キャンパスへようこそ！ 初期ビルドを選択してください。
-    </div>
     <div class="move-btns">
       <button class="move-btn" id="btnLeft">← 左レーン (A)<small id="subLeft">-</small></button>
       <button class="move-btn center" id="btnStay">↑ まっすぐ (W)<small id="subStay">-</small></button>
       <button class="move-btn" id="btnRight">右レーン → (D)<small id="subRight">-</small></button>
     </div>
   </div>
+
+  <section class="retro-win next-action-panel" id="nextActionPanel" aria-label="コンボで次に必要な行動"></section>
+  <section class="retro-win step-log-panel">
+    <h2 class="step-log-heading">📜 進行ログ</h2>
+    <div class="step-log-list" id="stepLog" aria-live="polite"></div>
+  </section>
 </div>
 
 <script>
@@ -662,6 +843,8 @@ let targetLane = 1;
 let hopTimer = 0;
 let stepScroll = 0;
 let tileHitboxes = [];
+let visibleTileTargets = [];
+let tutorialShown = false;
 
 /* ==================== 通信 ==================== */
 async function apiPost(path, payload) {
@@ -1231,9 +1414,11 @@ function drawTileSprite(cx, cy, scale, tile) {
 function drawTileBox(laneIdx, y, scale, tile, isNextRow) {
   const cx = laneCenterX(laneIdx, y);
   const bw = Math.round(86 * scale);
-  const bh = Math.round(40 * scale);
+  const bh = Math.round(48 * scale);
   const bx = Math.round(cx - bw / 2);
-  const by = Math.round(y - bh);
+  const by = Math.round(y - 40 * scale);
+
+  visibleTileTargets.push({ x: bx - 2, y: by - 2, w: bw + 4, h: bh + 4, tile, step: state.step + (isNextRow ? 1 : 2) });
 
   const reachable = isNextRow && state.parent_chosen && Math.abs(laneIdx - state.lane) <= 1;
   const blocked = isNextRow && tile.cost_money > state.money;
@@ -1269,18 +1454,18 @@ function drawTileBox(laneIdx, y, scale, tile, isNextRow) {
   const [nameStr, subStr] = shortLabel(tile);
   drawCrispText(
     cx,
-    by + 25.5 * scale,
+    by + 28.5 * scale,
     nameStr,
-    scale >= 0.85 ? 7.6 : 6.4,
+    scale >= 0.85 ? 8.4 : 7.1,
     blocked ? "#475569" : "#1e2436",
     "center",
     "middle"
   );
   drawCrispText(
     cx,
-    by + 34.8 * scale,
+    by + 40.2 * scale,
     blocked ? "資金不足" : subStr,
-    scale >= 0.85 ? 6.6 : 5.6,
+    scale >= 0.85 ? 7.2 : 6.1,
     blocked ? "#b91c1c" : (tile.kind === "prof" ? "#b91c1c" : "#0369a1"),
     "center",
     "middle"
@@ -1334,6 +1519,7 @@ function renderFrame() {
   tctx.setTransform(overlayDpr, 0, 0, overlayDpr, 0, 0);
   tctx.clearRect(0, 0, overlayCssW, overlayCssH);
   tileHitboxes = [];
+  visibleTileTargets = [];
 
   // 滑らか移動＆跳ねアニメ
   visualLane += (targetLane - visualLane) * 0.25;
@@ -1421,6 +1607,8 @@ function renderFrame() {
     }
   }
 
+  syncTileInfoButtons();
+
   requestAnimationFrame(renderFrame);
 }
 
@@ -1449,6 +1637,125 @@ function renderParentCards() {
 
 }
 
+function renderComboCards() {
+  const icons = { honors: "📚", popular: "🤝", fundraising: "💰", efficient: "⚡", honors_teacher: "📚", popular_teacher: "🤝", fundraising_teacher: "💰", efficient_teacher: "⚡" };
+  document.getElementById("comboGrid").innerHTML = (state.action_combos || []).map(combo => {
+    const completedNow = !!(state.last_event && state.last_event.note.includes(`コンボ完成: ${combo.name}`));
+    const progress = completedNow ? combo.length : Number(combo.progress || 0);
+    const dots = Array.from({ length: combo.length }, (_, i) => `<span class="combo-dot ${i < progress ? "done" : "todo"}">${i < progress ? "●" : "○"}</span>`).join("");
+    return `<div class="combo-corner-row"><span class="combo-corner-icon" aria-hidden="true">${icons[combo.combo_id] || "✦"}</span><span class="combo-corner-name">${escapeHtml(combo.name)}</span><span class="combo-dots" aria-label="${progress}/${combo.length}">${dots}</span></div>`;
+  }).join("");
+}
+
+function renderNextActions() {
+  const icons = { honors: "📚", popular: "🤝", fundraising: "💰", efficient: "⚡", honors_teacher: "📚", popular_teacher: "🤝", fundraising_teacher: "💰", efficient_teacher: "⚡" };
+  const shortLabels = {
+    evt_library: "勉強", evt_hand: "挙手", evt_senpai: "交流", evt_nomikai: "サークル",
+    evt_arbeit: "バイト", evt_textbook: "教材", prof_ari: "有○先生", prof_moro: "諸○先生",
+    prof_ue: "上○先生", prof_hosano: "H○san○先生",
+  };
+  const combos = state.action_combos || [];
+  const items = combos.map(combo => {
+    const completedNow = !!(state.last_event && state.last_event.note.includes(`コンボ完成: ${combo.name}`));
+    const progress = completedNow ? combo.length : Number(combo.progress || 0);
+    const ids = combo.action_ids || [];
+    const sequence = (combo.actions || []).map((action, index) => {
+      const id = ids[index] || "";
+      const cls = [id.startsWith("prof_") ? "teacher" : "", index < progress ? "done" : "", !completedNow && index === progress ? "next" : ""].filter(Boolean).join(" ");
+      const label = shortLabels[id] || action;
+      return `${index ? `<span class="sequence-arrow">›</span>` : ""}<span class="sequence-chip ${cls}" title="${escapeHtml(action)}">${id.startsWith("prof_") ? "👨‍🏫 " : ""}${escapeHtml(label)}</span>`;
+    }).join("");
+    const next = completedNow ? "達成！" : combo.next_action || (combo.actions || ["-"])[0];
+    const activeBoosts = (combo.parent_boosts || []).filter(boost => (state.active_parent_effects || []).some(effect => effect.parent_id === boost.parent_id));
+    const boostText = activeBoosts.map(boost => `${boost.parent_label} ${boost.reward}`).join(" / ");
+    return `<div class="next-action-item"><b>${icons[combo.combo_id] || "✦"} ${escapeHtml(combo.name)}</b><div class="combo-sequence-mini">${sequence}</div><span class="next-action-now">${completedNow ? "✓ 達成" : `次：${escapeHtml(shortLabels[ids[progress]] || next)}`}</span>${boostText ? `<small class="combo-boost-line">✨ ${escapeHtml(boostText)}</small>` : ""}</div>`;
+  }).join("");
+  document.getElementById("nextActionPanel").innerHTML = `<div class="next-action-title">次に必要な行動</div>${items || `<div class="next-action-item">親を選んで開始</div>`}`;
+}
+
+function syncTileInfoButtons() {
+  const box = document.getElementById("tileInfoButtons");
+  const rect = stageBox.getBoundingClientRect();
+  while (box.children.length < visibleTileTargets.length) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "tile-info-btn";
+    button.textContent = "i";
+    button.setAttribute("aria-label", "カードの詳しい情報を表示");
+    box.appendChild(button);
+  }
+  while (box.children.length > visibleTileTargets.length) box.lastElementChild.remove();
+  visibleTileTargets.forEach((target, index) => {
+    const button = box.children[index];
+    button.dataset.infoIndex = String(index);
+    button.style.left = `${((target.x + target.w - 19) / W) * rect.width}px`;
+    button.style.top = `${((target.y + 1) / H) * rect.height}px`;
+  });
+}
+
+function showInfoModal(title, text) {
+  document.getElementById("tileInfoTitle").textContent = title;
+  document.getElementById("tileInfoText").textContent = text;
+  document.getElementById("tileInfoModal").hidden = false;
+}
+
+function showTileInfo(index) {
+  const target = visibleTileTargets[index];
+  if (!target) return;
+  const tile = target.tile;
+  const kind = tile.kind === "prof" ? "先生カード" : tile.kind === "pres" ? "発表カード" : "行動カード";
+  let detail = tile.summary || "説明はありません。";
+  if (tile.cost_money) detail += `\n必要資金：${Number(tile.cost_money).toLocaleString()}円`;
+  if (tile.tile_id === "prof_hosano") {
+    detail += state.raised_hand
+      ? "\n\n挙手ON：挙手を消費してGPA +0.4・ボーナス +50。"
+      : "\n\n挙手OFF：ボーナス +10。";
+  } else if (tile.tile_id === "evt_hand") {
+    detail += "\n\n挙手ONになり、GPA +0.1。";
+  }
+  showInfoModal(`${tile.name}｜${kind}`, `Step ${target.step}\n${detail}`);
+}
+
+function showHandInfo() {
+  const detail = state.raised_hand
+    ? "挙手ON：次にH○san○先生のカードを選ぶと挙手を消費し、GPA +0.4・ボーナス +50。"
+    : "挙手OFF：H○san○先生のカードではボーナス +10。挙手カードを選ぶと挙手ON・GPA +0.1。";
+  showInfoModal(`挙手 ${state.raised_hand ? "ON" : "OFF"}`, detail);
+}
+
+function eventTone(text) {
+  const positive = /\+\s*\d/.test(text);
+  const negative = /[-−]\s*\d|減少|低下|不足|徴収|消費|支出|減額|没収|維持費/.test(text);
+  return positive && negative ? "mixed" : positive ? "positive" : negative ? "negative" : "neutral";
+}
+
+function renderStepLog() {
+  const target = document.getElementById("stepLog");
+  const history = Array.isArray(state.history) ? [...state.history] : [];
+  if (state.last_event) {
+    const eventPrefix = `Step ${state.last_event.step}`;
+    if (!history.some(line => String(line).startsWith(`${eventPrefix} `) || String(line).startsWith(`${eventPrefix}[`))) {
+      history.push(`${eventPrefix} [${state.last_event.name}] ${state.last_event.note || ""}`);
+    }
+  }
+  const grouped = new Map();
+  history.forEach(line => {
+    const match = String(line).match(/^Step\s+(\d+)/);
+    const key = match ? `Step ${match[1]}` : "準備・親ガチャ";
+    if (!grouped.has(key)) grouped.set(key, []);
+    String(line).replace(/^Step\s+\d+\s*/, "").split(/\s+\/\s+/).filter(Boolean).forEach(piece => grouped.get(key).push(piece));
+  });
+  const previousCount = Number(target.dataset.count || 0);
+  target.innerHTML = grouped.size ? Array.from(grouped.entries()).map(([step, items]) => `<section class="step-log-group"><div class="step-log-title">${escapeHtml(step)}</div><ul class="step-log-items">${items.map((item, index) => {
+    const lower = item.toLowerCase();
+    const type = /コンボ完成|コンボ進捗/.test(item) ? "combo" : /失敗|リセット/.test(item) ? "negative" : /イベント|ランダム|連鎖|発動/.test(item) ? "event" : /親ガチャ|親効果/.test(item) ? "parent" : /\+/.test(item) && /[-−]/.test(item) ? "mixed" : /\+/.test(item) ? "positive" : /[-−]\s*\d|減少|低下|不足|消費|徴収|支出|維持費/.test(item) ? "negative" : "neutral";
+    const isNew = previousCount < history.length && index === items.length - 1 && step === Array.from(grouped.keys()).at(-1);
+    return `<li class="step-log-item ${type} ${isNew ? "new-entry" : ""}">${escapeHtml(item)}</li>`;
+  }).join("")}</ul></section>`).join("") : `<p class="step-log-empty">親を選ぶと、ここにStepごとの行動や出来事が表示されます。</p>`;
+  target.dataset.count = String(history.length);
+  if (history.length > previousCount) target.scrollTop = target.scrollHeight;
+}
+
 function updateUI() {
   if (!state) return;
   const gachaButton = document.getElementById("gachaButton");
@@ -1475,21 +1782,22 @@ function updateUI() {
     flHon.textContent = state.is_honest ? "態度:真面目" : "態度:不良";
     flHon.className = "flag-pill " + (state.is_honest ? "hon-ok" : "hon-bad");
   }
-  flHand.textContent = state.raised_hand ? "挙手:ON" : "挙手:OFF";
+  flHand.innerHTML = `${state.raised_hand ? "挙手:ON" : "挙手:OFF"} <button class="flag-info-btn" id="handInfoBtn" type="button" aria-label="挙手効果の説明">i</button>`;
   flHand.className = "flag-pill" + (state.raised_hand ? " hand-on" : "");
 
   const msg = document.getElementById("msgLog");
-  if (!state.parent_chosen) {
-    msg.innerHTML = `<span class="sub">【準備中】</span> まず初期ビルドを選んで、黒髪キャンパスを走り出そう！`;
-  } else if (state.last_event) {
-    const ev = state.last_event;
-    const ripple = state.last_ripple ? ` <span class="sub">★${state.last_ripple}</span>` : "";
-    msg.innerHTML = `<span class="sub">親 ${state.oyagacha_rank} / ガチャ${state.gacha_count}回 / 前借り ${state.advance_debt.toLocaleString()}円 | Step ${ev.step} [${ev.name}]</span> ${ev.note}${ripple}`;
-  } else if (state.parent_chosen) {
-    msg.textContent = `親 ${state.oyagacha_rank} / ガチャ${state.gacha_count}/10回 / 次回 ${state.next_gacha_cost === null ? "上限" : `+${state.next_gacha_cost}円`} / 前借り累計 ${state.advance_debt.toLocaleString()}円`;
-  }
+  const statusMain = !state.parent_chosen
+    ? "親を選んでゲーム開始"
+    : `Step ${state.step}/20 · 親ランク ${state.oyagacha_rank}<br>学生 ${state.students}人 · GPA ${state.gpa.toFixed(2)}<br>資金 ${state.money.toLocaleString()}円 · 前借り ${state.advance_debt.toLocaleString()}円`;
+  const currentEvent = state.last_event
+    ? `<b>Step ${state.last_event.step}［${escapeHtml(state.last_event.name)}］${state.last_ripple ? ` ★${escapeHtml(state.last_ripple)}` : ""}</b><ul>${String(state.last_event.note || "行動を記録しました。").split(/\s+\/\s+/).filter(Boolean).map(item => `<li class="${eventTone(item)}">${escapeHtml(item)}</li>`).join("")}</ul>`
+    : state.parent_chosen ? "行動を選んでキャンパスを進もう。" : "候補を引いて、親を選択してください。";
+  msg.innerHTML = `<h2>📍 現在の状況</h2><div class="status-main">${statusMain}</div><div class="status-event">${currentEvent}</div>`;
 
   const legal = new Set(state.legal_actions || []);
+  renderComboCards();
+  renderNextActions();
+  renderStepLog();
   const row0 = (state.visible_details && state.visible_details[0]) || [];
   const cfg = [
     ["btnLeft", "subLeft", "left", state.lane - 1],
@@ -1515,6 +1823,12 @@ function updateUI() {
     renderParentCards();
   } else {
     pOv.classList.add("hidden");
+  }
+
+  const tutorial = document.getElementById("tutorialOverlay");
+  if (state.parent_chosen && !tutorialShown) {
+    tutorialShown = true;
+    tutorial.hidden = false;
   }
 
   const rOv = document.getElementById("resultOverlay");
@@ -1550,6 +1864,8 @@ function updateUI() {
 }
 
 async function resetGame(seed) {
+  tutorialShown = false;
+  document.getElementById("tutorialOverlay").hidden = true;
   currentRunToken = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   state = await apiPost("/api/reset", { seed });
   visualLane = targetLane = state.lane;
@@ -1595,6 +1911,22 @@ canvas.addEventListener("click", (e) => {
       return;
     }
   }
+});
+
+document.getElementById("tileInfoButtons").addEventListener("click", (event) => {
+  const button = event.target.closest(".tile-info-btn");
+  if (button) showTileInfo(Number(button.dataset.infoIndex));
+});
+document.getElementById("flHand").addEventListener("click", (event) => {
+  if (event.target.closest("#handInfoBtn")) showHandInfo();
+});
+document.getElementById("tileInfoClose").addEventListener("click", () => { document.getElementById("tileInfoModal").hidden = true; });
+document.getElementById("tutorialClose").addEventListener("click", () => { document.getElementById("tutorialOverlay").hidden = true; });
+document.getElementById("tileInfoModal").addEventListener("click", (event) => {
+  if (event.target.id === "tileInfoModal") event.currentTarget.hidden = true;
+});
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") document.getElementById("tileInfoModal").hidden = true;
 });
 
 document.getElementById("btnLeft").addEventListener("click", () => moveStep("left"));
